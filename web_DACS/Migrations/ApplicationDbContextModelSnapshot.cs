@@ -345,6 +345,9 @@ namespace web_DACS.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("TongTien")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("TrangThai")
                         .HasColumnType("int");
 

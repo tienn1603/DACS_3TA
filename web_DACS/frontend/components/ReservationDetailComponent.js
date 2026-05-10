@@ -5,7 +5,7 @@
 // ============================================================
 
 import { Auth as AuthService } from '../js/services/authService.js';
-import { DatBanApi, formatDate, formatPrice, getImageUrl, Toast } from '../js/apiClient.js';
+import { DatBanApi, MonAnApi, formatDate, formatPrice, getImageUrl, Toast } from '../js/apiClient.js';
 
 export default class ReservationDetailComponent {
   /**
@@ -64,7 +64,8 @@ export default class ReservationDetailComponent {
     }));
 
     const itemCount = dishes.reduce((s, d) => s + d.soLuong, 0);
-    const total     = dishes.reduce((s, d) => s + d.gia * d.soLuong, 0);
+    const serverTotal = r.tongTien ?? r.TongTien ?? null;
+    const computedTotal = dishes.reduce((s, d) => s + d.gia * d.soLuong, 0);
 
     return {
       id:             r.id ?? r.Id ?? 0,
@@ -78,7 +79,7 @@ export default class ReservationDetailComponent {
       ghiChuGopBan:   r.ghiChuGopBan ?? r.GhiChuGopBan ?? '',
       dishes,
       itemCount,
-      total,
+      total:          serverTotal ?? computedTotal,
     };
   }
 
@@ -180,19 +181,8 @@ export default class ReservationDetailComponent {
            <p>Không có thông tin món ăn</p>
          </div>`;
 
-    // Admin actions
-    const adminActionsHTML = this.isAdmin && (st === 0 || st === 1) ? `
-      <button class="btn btn-primary" id="rdc-confirm-pay">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/>
-          <path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
-          <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
-        </svg>
-        ${st === 0 ? 'Xác nhận đặt bàn' : 'Xác nhận thanh toán'}
-      </button>` : '';
-
-    // Cancel button
-    const cancelHTML = (st === 0 || st === 1) ? `
+    // Cancel button — chỉ hiện khi đơn đang chờ xác nhận (st === 0), áp dụng cho cả admin lẫn user
+    const cancelHTML = (st === 0) ? `
       <button class="btn btn-danger" id="rdc-cancel">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="10"/>
@@ -308,6 +298,15 @@ export default class ReservationDetailComponent {
         </div>
       </div>`;
 
+    // Add more dishes button — chỉ hiện khi đơn đã xác nhận (TrangThai = 1)
+    const addMoreDishesHTML = (st === 1) ? `
+      <button class="btn btn-outline" id="rdc-add-dishes">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Đặt thêm món
+      </button>` : '';
+
     // Action bar
     const actionBarHTML = `
       <div class="action-bar">
@@ -319,15 +318,7 @@ export default class ReservationDetailComponent {
           Quay lại
         </a>
         <div class="action-bar__right">
-          <button class="btn btn-ghost" onclick="window.print()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="6 9 6 2 18 2 18 9"/>
-              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
-              <rect x="6" y="14" width="12" height="8"/>
-            </svg>
-            In hóa đơn
-          </button>
-          ${adminActionsHTML}
+          ${addMoreDishesHTML}
           ${cancelHTML}
         </div>
       </div>`;
@@ -348,36 +339,8 @@ export default class ReservationDetailComponent {
 
   // ── Button handlers ─────────────────────────────────────────
   _bindActions() {
-    document.getElementById('rdc-confirm-pay')?.addEventListener('click', () => this._handleConfirmPay());
     document.getElementById('rdc-cancel')?.addEventListener('click', () => this._handleCancel());
-  }
-
-  async _handleConfirmPay() {
-    const label = this.res.trangThai === 0 ? 'Xác nhận đặt bàn' : 'Xác nhận thanh toán';
-    if (!confirm(`${label} đơn #${this.res.id}?`)) return;
-
-    const btn = document.getElementById('rdc-confirm-pay');
-    btn.disabled = true;
-    btn.innerHTML = `<span class="spinner" style="width:16px;height:16px;border-width:2px"></span> Đang xử lý…`;
-
-    try {
-      if (this.res.trangThai === 0) {
-        await DatBanApi.confirmBooking(this.res.id);
-        Toast.success('Xác nhận đặt bàn thành công!');
-      } else {
-        await DatBanApi.confirmPayment(this.res.id);
-        Toast.success('Xác nhận thanh toán thành công!');
-      }
-      setTimeout(() => this.init(), 600);
-    } catch (err) {
-      Toast.error(err.message || 'Thao tác thất bại');
-      btn.disabled = false;
-      btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/>
-        <path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
-        <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
-      </svg> ${label}`;
-    }
+    document.getElementById('rdc-add-dishes')?.addEventListener('click', () => this._openAddDishesModal());
   }
 
   async _handleCancel() {
@@ -394,6 +357,130 @@ export default class ReservationDetailComponent {
       Toast.error(err.message || 'Không thể hủy đơn này');
       btn.disabled = false; btn.textContent = 'Hủy đặt bàn';
     }
+  }
+
+  // ── Add More Dishes Modal ────────────────────────────────────
+  async _openAddDishesModal() {
+    let menu = [];
+    try {
+      menu = await MonAnApi.getAll();
+    } catch {
+      Toast.error('Không tể tải danh sách món ăn');
+      return;
+    }
+
+    const selected = {}; // { monAnId: qty }
+
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.id = 'add-dishes-overlay';
+    overlay.innerHTML = `
+      <div class="modal" id="add-dishes-modal" style="max-width:640px;width:95vw;max-height:90vh;display:flex;flex-direction:column">
+        <div class="modal__header" style="padding:var(--space-5) var(--space-6);border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+          <div>
+            <h3 style="font-size:var(--text-lg);font-weight:600;margin:0">Đặt thêm món</h3>
+            <p style="font-size:var(--text-xs);color:var(--text-muted);margin:var(--space-1) 0 0">Bàn #${this.res.soBan} · Đơn #${this.res.id}</p>
+          </div>
+          <button class="modal__close" id="adm-close-btn">✕</button>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:var(--space-5) var(--space-6)" id="adm-menu-list">
+          <div style="display:flex;flex-direction:column;gap:var(--space-3)">
+            ${menu.map(m => {
+              const id = m.id ?? m.Id ?? 0;
+              const tenMon = m.tenMon ?? m.TenMon ?? '';
+              const gia = m.gia ?? m.Gia ?? 0;
+              const hinh = m.hinhAnh ?? m.HinhAnh ?? '';
+              const imgSrc = hinh ? getImageUrl(hinh) : null;
+              return `
+              <div class="adm-item" data-id="${id}" data-name="${tenMon}" data-price="${gia}" style="display:flex;align-items:center;gap:var(--space-4);padding:var(--space-3);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);cursor:pointer;transition:border-color .15s,box-shadow .15s">
+                <div class="dish-item__img" style="width:56px;height:56px;flex-shrink:0;border-radius:var(--radius-md);overflow:hidden;background:var(--bg-tertiary);display:flex;align-items:center;justify-content:center;font-size:1.5rem">
+                  ${imgSrc ? `<img src="${imgSrc}" alt="${tenMon}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='🍜'" />` : '🍜'}
+                </div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-weight:500;font-size:var(--text-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${tenMon}</div>
+                  <div style="font-size:var(--text-xs);color:var(--accent-primary);font-weight:600;margin-top:2px">${formatPrice(gia)}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:var(--space-2);flex-shrink:0" id="adm-ctrl-${id}">
+                  <button class="adm-btn-dec" data-id="${id}" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border-active);background:transparent;color:var(--accent-primary);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center">−</button>
+                  <span class="adm-qty" id="adm-qty-${id}" data-id="${id}" style="min-width:24px;text-align:center;font-weight:600;font-size:var(--text-sm)">0</span>
+                  <button class="adm-btn-inc" data-id="${id}" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--accent-primary);background:var(--accent-primary);color:#fff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center">+</button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+        <div style="padding:var(--space-5) var(--space-6);border-top:1px solid var(--border-subtle);flex-shrink:0;background:var(--bg-secondary)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4)">
+            <div>
+              <div style="font-size:var(--text-xs);color:var(--text-muted)">Tổng thêm</div>
+              <div id="adm-total" style="font-size:var(--text-xl);font-weight:700;color:var(--accent-primary)">0đ</div>
+            </div>
+            <div style="display:flex;gap:var(--space-3)">
+              <button class="btn btn-ghost" id="adm-cancel-btn">Hủy</button>
+              <button class="btn btn-primary" id="adm-submit-btn" disabled>Đặt thêm</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+    document.body.appendChild(overlay);
+
+    const recalc = () => {
+      const ids = Object.keys(selected).filter(k => selected[k] > 0);
+      let total = 0;
+      ids.forEach(id => {
+        const el = document.getElementById(`adm-qty-${id}`);
+        const priceEl = document.querySelector(`.adm-item[data-id="${id}"]`);
+        const price = parseInt(priceEl?.dataset.price || '0', 10);
+        if (el) el.textContent = selected[id];
+        total += selected[id] * price;
+      });
+      document.getElementById('adm-total').textContent = formatPrice(total);
+      document.getElementById('adm-submit-btn').disabled = ids.length === 0;
+    };
+
+    overlay.addEventListener('click', e => {
+      const id = e.target.dataset.id;
+      if (!id) return;
+      if (e.target.classList.contains('adm-btn-inc')) {
+        selected[id] = (selected[id] || 0) + 1;
+        recalc();
+      }
+      if (e.target.classList.contains('adm-btn-dec')) {
+        if ((selected[id] || 0) > 0) {
+          selected[id]--;
+          if (selected[id] === 0) delete selected[id];
+          recalc();
+        }
+      }
+    });
+
+    const closeModal = () => { overlay.remove(); };
+
+    document.getElementById('adm-close-btn').addEventListener('click', closeModal);
+    document.getElementById('adm-cancel-btn').addEventListener('click', closeModal);
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+
+    document.getElementById('adm-submit-btn').addEventListener('click', async () => {
+      const items = Object.entries(selected)
+        .filter(([, qty]) => qty > 0)
+        .map(([id, qty]) => ({ Id: parseInt(id, 10), Qty: qty }));
+
+      if (!items.length) return;
+
+      const btn = document.getElementById('adm-submit-btn');
+      btn.disabled = true; btn.textContent = 'Đang xử lý…';
+
+      try {
+        await DatBanApi.datThemMon({ datBanId: this.res.id, cartItems: items });
+        Toast.success('Đã thêm món thành công!');
+        closeModal();
+        setTimeout(() => this.init(), 600);
+      } catch (err) {
+        Toast.error(err.message || 'Thêm món thất bại');
+        btn.disabled = false; btn.textContent = 'Đặt thêm';
+      }
+    });
   }
 
   _injectPrintInvoice() {

@@ -30,6 +30,8 @@ namespace web_DACS.Models
 
         public int TrangThai { get; set; }
 
+        public decimal? TongTien { get; set; }
+
         public string? UserId { get; set; }
 
 

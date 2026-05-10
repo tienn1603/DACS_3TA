@@ -76,12 +76,23 @@ namespace web_DACS.Repositories.Implementations
                 ban.TrangThai = 2;
                 _context.BanAns.Update(ban);
 
-                // 3. Lưu đơn đặt bàn
+                // 3. Tính tổng tiền từ giỏ hàng
+                decimal tongTien = 0;
+                var cartList = cartItems.ToList();
+                foreach (var item in cartList)
+                {
+                    var monAn = await _context.MonAns.FindAsync(item.MonAnId);
+                    if (monAn != null)
+                        tongTien += monAn.Gia * item.SoLuong;
+                }
+                datBan.TongTien = tongTien;
+
+                // 4. Lưu đơn đặt bàn
                 _context.DatBans.Add(datBan);
                 await _context.SaveChangesAsync();
 
-                // 4. Lưu chi tiết món (Giữ nguyên code cũ của bạn)
-                foreach (var item in cartItems)
+                // 5. Lưu chi tiết món
+                foreach (var item in cartList)
                 {
                     _context.ChiTietDatMons.Add(new ChiTietDatMon
                     {
@@ -252,6 +263,59 @@ namespace web_DACS.Repositories.Implementations
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
                 return true;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+        public async Task<(bool Success, string Message)> DatThemMonAsync(int datBanId, List<(int MonAnId, int SoLuong)> newItems)
+        {
+            await using IDbContextTransaction transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                var datBan = await _context.DatBans
+                    .Include(d => d.ChiTietDatMons)
+                    .FirstOrDefaultAsync(d => d.Id == datBanId);
+
+                if (datBan == null)
+                    return (false, "Không tìm thấy đơn đặt bàn.");
+
+                // Chỉ cho phép khi đang dùng (TrangThai = 1) hoặc chờ xác nhận (TrangThai = 0)
+                if (datBan.TrangThai == 4)
+                    return (false, "Đơn đã thanh toán, không thể thêm món.");
+                if (datBan.TrangThai == -1)
+                    return (false, "Đơn đã bị hủy, không thể thêm món.");
+
+                if (newItems == null || newItems.Count == 0)
+                    return (false, "Danh sách món không hợp lệ.");
+
+                decimal tongTienMoi = 0;
+                foreach (var item in newItems)
+                {
+                    var monAn = await _context.MonAns.FindAsync(item.MonAnId);
+                    if (monAn == null)
+                        return (false, $"Món ăn với ID {item.MonAnId} không tồn tại.");
+
+                    tongTienMoi += monAn.Gia * item.SoLuong;
+
+                    _context.ChiTietDatMons.Add(new ChiTietDatMon
+                    {
+                        DatBanId = datBanId,
+                        MonAnId = item.MonAnId,
+                        SoLuong = item.SoLuong,
+                        BanAnId = datBan.BanAnId
+                    });
+                }
+
+                datBan.TongTien = (datBan.TongTien ?? 0) + tongTienMoi;
+                _context.DatBans.Update(datBan);
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return (true, $"Đã thêm {newItems.Count} món. Tổng cộng thêm: {tongTienMoi:N0}đ");
             }
             catch
             {

@@ -127,5 +127,24 @@ namespace web_DACS.Controllers.Api
             if (!result.Status) return result;
             return result;
         }
+
+        [HttpPost("DatThemMon")]
+        [Authorize(Roles = "Admin,User")]
+        public async Task<IActionResult> DatThemMon([FromBody] DatThemMonRequest request)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized(ApiResponse.Fail("UserId không hợp lệ."));
+
+            var isAdmin = User.IsInRole("Admin");
+
+            var cartItems = request.CartItems?
+                .Where(i => i.Qty > 0)
+                .Select(i => (i.Id, i.Qty))
+                .ToList() ?? new List<(int, int)>();
+
+            var result = await _datBanService.DatThemMonAsync(request.DatBanId, userId, isAdmin, cartItems);
+            return result;
+        }
     }
 }

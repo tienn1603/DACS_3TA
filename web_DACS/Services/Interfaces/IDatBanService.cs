@@ -21,6 +21,7 @@ namespace web_DACS.Services.Interfaces
         Task<ApiResponse> ConfirmBookingAsync(int datBanId);
         Task<ApiResponse> CreateDanhGiaAsync(int datBanId, string userId, int soSao, string? noiDung);
         Task<ApiResponse> CancelByAdminAsync(int datBanId);
+        Task<ApiResponse> DatThemMonAsync(int datBanId, string userId, bool isAdmin, List<(int MonAnId, int SoLuong)> cartItems);
 
     }
 }

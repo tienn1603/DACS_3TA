@@ -550,7 +550,7 @@
       <li class="sidebar__section-label">Tổng quan</li>
       <li class="sidebar__item active" data-panel="dashboard">
         <span class="sidebar__item__icon">📊</span>
-        Dashboard
+        Báo cáo & Tổng quan
       </li>
 
       <li class="sidebar__section-label">Quản lý</li>
@@ -600,7 +600,7 @@
           <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
         </svg>
       </button>
-      <h1 class="topbar__title" id="topbar-title">Dashboard <span>tổng quan</span></h1>
+      <h1 class="topbar__title" id="topbar-title">Báo cáo <span>&amp;</span> Tổng quan</h1>
       <div class="topbar__actions">
         <button class="btn btn-ghost btn-sm" id="btn-refresh">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -614,6 +614,7 @@
 
     <!-- ── Dashboard Panel ─────────────────────────────── -->
     <div class="admin-panel active" id="panel-dashboard">
+      <!-- Stat cards row -->
       <div class="stat-cards" id="stat-cards">
         <div class="stat-card blue skeleton" style="height:120px"></div>
         <div class="stat-card green skeleton" style="height:120px"></div>
@@ -621,21 +622,124 @@
         <div class="stat-card red skeleton" style="height:120px"></div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6)">
-        <!-- Recent reservations -->
+      <!-- Charts row -->
+      <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:var(--space-6);margin-bottom:var(--space-6)">
+        <!-- Revenue Chart -->
         <div class="card" style="padding:var(--space-6)">
-          <h3 style="font-family:var(--font-display);font-size:var(--text-lg);margin-bottom:var(--space-5)">
-            Đặt bàn gần đây
-          </h3>
-          <div id="dash-recent"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-5)">
+            <h3 style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600">
+              Doanh thu 7 ngày gần nhất
+            </h3>
+            <div style="display:flex;gap:var(--space-2)">
+              <button class="db-filter__chip active" id="chart-7d" onclick="setRevenueRange(7)">7 ngày</button>
+              <button class="db-filter__chip" id="chart-14d" onclick="setRevenueRange(14)">14 ngày</button>
+              <button class="db-filter__chip" id="chart-30d" onclick="setRevenueRange(30)">30 ngày</button>
+            </div>
+          </div>
+          <div style="position:relative;height:220px">
+            <canvas id="revenue-chart" style="width:100%;height:100%"></canvas>
+          </div>
+          <div style="margin-top:var(--space-4);display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)">
+            <div style="text-align:center;padding:var(--space-4);background:var(--bg-surface);border-radius:var(--radius-md)">
+              <div id="dash-rev-today" style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:600;color:var(--accent-primary)">—</div>
+              <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:4px">Hôm nay</div>
+            </div>
+            <div style="text-align:center;padding:var(--space-4);background:var(--bg-surface);border-radius:var(--radius-md)">
+              <div id="dash-rev-month" style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:600;color:var(--status-available)">—</div>
+              <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:4px">Tháng này</div>
+            </div>
+            <div style="text-align:center;padding:var(--space-4);background:var(--bg-surface);border-radius:var(--radius-md)">
+              <div id="dash-rev-total" style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:600;color:var(--status-reserved)">—</div>
+              <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:4px">Tổng cộng</div>
+            </div>
+          </div>
         </div>
 
-        <!-- Table status overview -->
+        <!-- Status Donut + Rating -->
+        <div style="display:flex;flex-direction:column;gap:var(--space-6)">
+          <!-- Status donut -->
+          <div class="card" style="padding:var(--space-6)">
+            <h3 style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600;margin-bottom:var(--space-5)">
+              Trạng thái đặt bàn
+            </h3>
+            <div style="display:flex;align-items:center;gap:var(--space-5)">
+              <div style="position:relative;width:140px;height:140px;flex-shrink:0">
+                <canvas id="status-donut" width="140" height="140" style="width:140px;height:140px"></canvas>
+                <div id="donut-center" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none">
+                  <div id="donut-total" style="font-family:var(--font-display);font-size:var(--text-2xl);font-weight:700;color:var(--text-primary)">0</div>
+                  <div style="font-size:var(--text-xs);color:var(--text-muted)">đơn</div>
+                </div>
+              </div>
+              <div id="status-legend" style="flex:1;display:flex;flex-direction:column;gap:var(--space-2)"></div>
+            </div>
+          </div>
+
+          <!-- Rating + Food quick stats -->
+          <div class="card" style="padding:var(--space-6)">
+            <h3 style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600;margin-bottom:var(--space-4)">
+              Đánh giá & Món ăn
+            </h3>
+            <div style="display:flex;flex-direction:column;gap:var(--space-4)">
+              <div style="display:flex;align-items:center;gap:var(--space-4)">
+                <div id="dash-stars" style="font-size:1.4rem;color:#f59e0b;letter-spacing:2px">★★★★★</div>
+                <div>
+                  <div id="dash-avg-rating" style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:600;color:var(--text-primary)">0.0</div>
+                  <div style="font-size:var(--text-xs);color:var(--text-muted)"><span id="dash-total-reviews">0</span> đánh giá</div>
+                </div>
+              </div>
+              <div style="height:1px;background:var(--border-subtle)"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:var(--text-sm);color:var(--text-muted)">Tổng món ăn</span>
+                <span id="dash-total-foods" style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600;color:var(--text-primary)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:var(--text-sm);color:var(--text-muted)">Đơn hoàn thành</span>
+                <span id="dash-completed" style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600;color:var(--status-available)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:var(--text-sm);color:var(--text-muted)">Đơn hủy</span>
+                <span id="dash-cancelled" style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600;color:var(--status-occupied)">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom row: Top dishes + Recent bookings -->
+      <div style="display:grid;grid-template-columns:1fr 1.8fr;gap:var(--space-6)">
+        <!-- Top dishes -->
         <div class="card" style="padding:var(--space-6)">
-          <h3 style="font-family:var(--font-display);font-size:var(--text-lg);margin-bottom:var(--space-5)">
-            Trạng thái bàn
+          <h3 style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600;margin-bottom:var(--space-5)">
+            Món được đặt nhiều nhất
           </h3>
-          <div id="dash-tables"></div>
+          <div id="top-dishes-list" style="display:flex;flex-direction:column;gap:var(--space-4)"></div>
+        </div>
+
+        <!-- Recent bookings table -->
+        <div class="card" style="padding:var(--space-6)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-5)">
+            <h3 style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600">
+              Đặt bàn gần đây
+            </h3>
+            <span id="dash-recent-count" style="font-size:var(--text-xs);color:var(--text-muted)">—</span>
+          </div>
+          <div class="db-table-wrap" style="border:none">
+            <table class="db-table" style="font-size:var(--text-xs)">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Khách hàng</th>
+                  <th>Bàn</th>
+                  <th>Ngày đặt</th>
+                  <th>Trạng thái</th>
+                  <th>Tổng tiền</th>
+                </tr>
+              </thead>
+              <tbody id="dash-recent-bookings">
+                <tr><td colspan="6"><div class="loading-state" style="padding:var(--space-8)"><div class="spinner"></div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -672,8 +776,8 @@
 <div class="toast-container"></div>
 
 <script type="module">
-    import { Auth } from './js/services/authService.js';
-    import api, { MonAnApi, BanAnApi, DatBanApi, Toast, formatPrice, formatDate } from './js/apiClient.js';
+import { Auth } from './js/services/authService.js';
+import api, { MonAnApi, BanAnApi, DatBanApi, DashboardApi, Toast, formatPrice, formatDate } from './js/apiClient.js';
   import MonAnComponent from './components/MonAnComponent.js';
   import BanAnComponent from './components/BanAnComponent.js';
   import DatBanComponent from './components/DatBanComponent.js';
@@ -691,7 +795,7 @@
 
   // ── Sidebar navigation ───────────────────────────────
   const titleMap = {
-    dashboard: 'Dashboard <span>tổng quan</span>',
+    dashboard: 'Báo cáo <span>&amp; Tổng quan</span>',
     monan:     'Quản lý <span>Món ăn</span>',
     banan:     'Quản lý <span>Bàn ăn</span>',
     datban:    'Quản lý <span>Đặt bàn</span>',
@@ -758,93 +862,323 @@
     return datBanComp;
   }
 
-  // ── Init ─────────────────────────────────────────────
+  // ── Charts (using Canvas 2D) ────────────────────────────────
+  let revenueChartInstance = null;
+  let statusDonutInstance = null;
+
+  function drawRevenueChart(labels, revenues) {
+    const canvas = document.getElementById('revenue-chart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = 220 * dpr;
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = '220px';
+    ctx.scale(dpr, dpr);
+
+    const w = rect.width;
+    const h = 220;
+    const maxVal = Math.max(...revenues, 1);
+    const padding = { top: 16, right: 16, bottom: 36, left: 56 };
+    const chartW = w - padding.left - padding.right;
+    const chartH = h - padding.top - padding.bottom;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Grid lines
+    const gridLines = 4;
+    ctx.strokeStyle = 'rgba(42,171,184,0.08)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    for (let i = 0; i <= gridLines; i++) {
+      const y = padding.top + (chartH / gridLines) * i;
+      ctx.beginPath();
+      ctx.moveTo(padding.left, y);
+      ctx.lineTo(padding.left + chartW, y);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Y-axis labels
+    ctx.fillStyle = 'rgba(200,234,237,0.4)';
+    ctx.font = '10px DM Mono, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i <= gridLines; i++) {
+      const val = Math.round(maxVal * (1 - i / gridLines) / 1000) * 1000;
+      const y = padding.top + (chartH / gridLines) * i;
+      ctx.fillText((val / 1000000).toFixed(1) + 'M', padding.left - 6, y);
+    }
+
+    // X-axis labels
+    ctx.fillStyle = 'rgba(200,234,237,0.4)';
+    ctx.font = '10px DM Sans, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    labels.forEach((label, i) => {
+      const x = padding.left + (chartW / (labels.length - 1)) * i;
+      ctx.fillText(label, x, h - padding.bottom + 8);
+    });
+
+    if (revenues.every(v => v === 0)) return;
+
+    // Gradient fill
+    const gradient = ctx.createLinearGradient(0, padding.top, 0, h - padding.bottom);
+    gradient.addColorStop(0, 'rgba(42,171,184,0.35)');
+    gradient.addColorStop(1, 'rgba(42,171,184,0.02)');
+
+    const barWidth = Math.min(28, (chartW / labels.length) * 0.6);
+    revenues.forEach((val, i) => {
+      const x = padding.left + (chartW / (labels.length - 1)) * i - barWidth / 2;
+      const barH = (val / maxVal) * chartH;
+      const y = h - padding.bottom - barH;
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.roundRect(x, y, barWidth, barH, [4, 4, 0, 0]);
+      ctx.fill();
+      ctx.fillStyle = '#2aab8a';
+      ctx.beginPath();
+      ctx.roundRect(x, y, barWidth, 4, [4, 4, 0, 0]);
+      ctx.fill();
+    });
+  }
+
+  function drawStatusDonut(data) {
+    const canvas = document.getElementById('status-donut');
+    if (!canvas || !data) return;
+    const ctx = canvas.getContext('2d');
+    const cx = 70, cy = 70, r = 54;
+    ctx.clearRect(0, 0, 140, 140);
+
+    const total = data.reduce((s, d) => s + d.value, 0);
+    if (total === 0) return;
+
+    let startAngle = -Math.PI / 2;
+    data.forEach(seg => {
+      if (seg.value === 0) return;
+      const angle = (seg.value / total) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, startAngle, startAngle + angle);
+      ctx.closePath();
+      ctx.fillStyle = seg.color;
+      ctx.fill();
+      startAngle += angle;
+    });
+
+    // Inner circle
+    ctx.beginPath();
+    ctx.arc(cx, cy, r - 14, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f1e33';
+    ctx.fill();
+
+    document.getElementById('donut-total').textContent = total;
+  }
+
+  function updateStatusLegend(data) {
+    const el = document.getElementById('status-legend');
+    if (!el) return;
+    el.innerHTML = data.map(d => `
+      <div style="display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-xs)">
+        <div style="width:10px;height:10px;border-radius:2px;background:${d.color};flex-shrink:0"></div>
+        <span style="color:var(--text-muted);flex:1">${d.label}</span>
+        <span style="color:var(--text-primary);font-weight:600">${d.value}</span>
+      </div>
+    `).join('');
+  }
+
+  // ── Render top dishes ───────────────────────────────────────
+  function renderTopDishes(dishes) {
+    const el = document.getElementById('top-dishes-list');
+    if (!el) return;
+    if (!dishes.length) {
+      el.innerHTML = '<p style="color:var(--text-muted);font-size:var(--text-sm)">Chưa có dữ liệu món ăn</p>';
+      return;
+    }
+    // ASP.NET Core serializes DTOs as camelCase
+    const normalized = dishes.map(d => ({
+      tenMonAn: d.tenMonAn || d.TenMonAn || '?',
+      soLanDat: d.soLanDat || d.SoLanDat || 0,
+      doanhThu: d.doanhThu || d.DoanhThu || 0,
+    }));
+    const maxQty = Math.max(...normalized.map(d => d.soLanDat), 1);
+    el.innerHTML = normalized.map((d, i) => {
+      const pct = Math.round((d.soLanDat / maxQty) * 100);
+      const medal = ['🥇','🥈','🥉'][i] || `#${i+1}`;
+      return `
+        <div>
+          <div style="display:flex;align-items:center;gap:var(--space-2);margin-bottom:6px">
+            <span style="font-size:0.9rem">${medal}</span>
+            <span style="font-size:var(--text-sm);color:var(--text-primary);flex:1">${d.tenMonAn}</span>
+            <span style="font-size:var(--text-xs);color:var(--text-muted)">${d.soLanDat} đặt · ${formatPrice(d.doanhThu)}</span>
+          </div>
+          <div style="height:5px;background:var(--bg-surface);border-radius:var(--radius-full);overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--color-teal),var(--accent-primary));border-radius:var(--radius-full);transition:width 0.6s ease"></div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── Render recent bookings ──────────────────────────────────
+  function renderRecentBookings(bookings) {
+    const tbody = document.getElementById('dash-recent-bookings');
+    const countEl = document.getElementById('dash-recent-count');
+    if (!tbody) return;
+    countEl && (countEl.textContent = `${bookings.length} đơn`);
+
+    if (!bookings.length) {
+      tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state" style="padding:var(--space-6)"><div class="empty-state__icon">📋</div><p>Chưa có đơn đặt bàn nào</p></div></td></tr>';
+      return;
+    }
+
+    const badgeMap = { 0:'badge-pending', 1:'badge-confirmed', 2:'badge-reserved', 3:'badge-expired', '-1':'badge-cancelled', 4:'badge-completed' };
+    const labelMap = { 0:'Chờ xác nhận', 1:'Đang dùng', 2:'Đã xác nhận', 3:'Hết hạn', '-1':'Đã hủy', 4:'Hoàn thành' };
+
+    tbody.innerHTML = bookings.map(b => {
+      // ASP.NET Core default: camelCase serialization
+      const trangThai = b.trangThai ?? b.TrangThai ?? 0;
+      const key = String(trangThai);
+      const badge = badgeMap[key] || 'badge-pending';
+      const label = labelMap[key] || key;
+      const tenKH = b.tenKhachHang || b.TenKhachHang || '—';
+      const sdt = b.soDienThoai || b.SoDienThoai || '';
+      const banSo = b.banSo || b.BanSo || '—';
+      const ngayDat = b.ngayDat || b.NgayDat;
+      const tongTien = (b.tongTien ?? b.TongTien) != null
+        ? formatPrice(b.tongTien ?? b.TongTien)
+        : '—';
+      const idDisplay = b.id ?? b.Id ?? '?';
+      return `<tr>
+        <td class="db-td--id">#${idDisplay}</td>
+        <td>
+          <span class="db-cell-truncate" title="${tenKH}">${tenKH}</span>
+          ${sdt ? `<span class="db-cell-muted">${sdt}</span>` : ''}
+        </td>
+        <td style="font-weight:600;color:var(--text-primary)">${banSo}</td>
+        <td style="font-size:var(--text-xs);color:var(--text-muted);white-space:nowrap">${formatDate(ngayDat)}</td>
+        <td><span class="badge ${badge}">${label}</span></td>
+        <td style="font-family:var(--font-mono);color:var(--accent-primary)">${tongTien}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ── Main loadDashboard ───────────────────────────────────────
+  let currentRevenueDays = 7;
+
   async function loadDashboard() {
     try {
-      const [tables, reservations] = await Promise.all([
-        BanAnApi.getAll().catch(() => []),
-        DatBanApi.getAll().catch(() => []),
+      const [stats, revenueData, statusData, topDishes, recentBookings] = await Promise.all([
+        DashboardApi.getStats().catch(() => null),
+        DashboardApi.getRevenueByDay(currentRevenueDays).catch(() => []),
+        DashboardApi.getBookingsByStatus().catch(() => []),
+        DashboardApi.getTopDishes(5).catch(() => []),
+        DashboardApi.getRecentBookings(8).catch(() => []),
       ]);
 
-      // trangThai: 0=Available, 1=Occupied, 2=Reserved
-      const available = tables.filter(t => t.TrangThai === 0).length;
-      const occupied  = tables.filter(t => t.TrangThai === 1).length;
-      const reserved  = tables.filter(t => t.TrangThai === 2).length;
-      // trangThai: 0=Pending, 1=Confirmed, -1=Cancelled, 3=Expired
-      const pending   = reservations.filter(r => r.TrangThai === 0).length;
-
-      const badge = document.getElementById('pending-badge');
-      badge.textContent = pending;
-      badge.style.display = pending > 0 ? 'inline' : 'none';
+      // Stat cards
+      const s = stats || {};
+      const tables = s.tables || {};
+      const bookings = s.bookings || {};
+      const revenue = s.revenue || {};
+      const food = s.food || {};
 
       document.getElementById('stat-cards').innerHTML = `
         <div class="stat-card blue">
           <div class="stat-card__icon">🪑</div>
-          <div class="stat-card__num">${tables.length}</div>
+          <div class="stat-card__num">${tables.total ?? 0}</div>
           <div class="stat-card__label">Tổng số bàn</div>
+          <div style="margin-top:var(--space-3);display:flex;gap:var(--space-4)">
+            <div><div style="font-size:var(--text-xs);color:var(--status-available)">✓ ${tables.available ?? 0} trống</div></div>
+            <div><div style="font-size:var(--text-xs);color:var(--status-occupied)">✕ ${(tables.occupied ?? 0) + (tables.reserved ?? 0)} đang dùng</div></div>
+          </div>
         </div>
         <div class="stat-card green">
-          <div class="stat-card__icon">✅</div>
-          <div class="stat-card__num">${available}</div>
-          <div class="stat-card__label">Bàn trống</div>
+          <div class="stat-card__icon">📅</div>
+          <div class="stat-card__num">${bookings.thisMonth ?? 0}</div>
+          <div class="stat-card__label">Đơn tháng này</div>
+          <div style="margin-top:var(--space-3)"><div style="font-size:var(--text-xs);color:var(--text-muted)">Hôm nay: ${bookings.today ?? 0} đơn</div></div>
         </div>
         <div class="stat-card orange">
           <div class="stat-card__icon">⏳</div>
-          <div class="stat-card__num">${pending}</div>
+          <div class="stat-card__num">${bookings.pending ?? 0}</div>
           <div class="stat-card__label">Chờ xác nhận</div>
+          <div style="margin-top:var(--space-3)">
+            <div style="font-size:var(--text-xs);color:var(--status-reserved)">Đã xác nhận: ${bookings.confirmed ?? 0}</div>
+          </div>
         </div>
-        <div class="stat-card red">
-          <div class="stat-card__icon">🔥</div>
-          <div class="stat-card__num">${occupied + reserved}</div>
-          <div class="stat-card__label">Bàn đang dùng</div>
-        </div>
-      `;
+        <div class="stat-card">
+          <div class="stat-card__icon" style="background:linear-gradient(135deg,#2ecc8a,#f5a623);-webkit-background-clip:text;-webkit-text-fill-color:transparent">💰</div>
+          <div class="stat-card__num" style="color:var(--status-available)">${formatPrice(revenue.today || 0)}</div>
+          <div class="stat-card__label">Doanh thu hôm nay</div>
+          <div style="margin-top:var(--space-3)"><div style="font-size:var(--text-xs);color:var(--text-muted)">Tổng: ${formatPrice(revenue.allTime || 0)}</div></div>
+        </div>`;
 
-      const recent = [...reservations].slice(0, 5);
-      const badgeMap = { 0:'badge-pending', 1:'badge-confirmed', 2:'badge-reserved', 3:'badge-reserved', '-1':'badge-cancelled' };
-      const labelMap = { 0:'Chờ xác nhận', 1:'Đã xác nhận', 2:'Đã đặt', 3:'Hết hạn', '-1':'Đã hủy' };
+      // Revenue summary cards
+      document.getElementById('dash-rev-today').textContent = formatPrice(revenue.today || 0);
+      document.getElementById('dash-rev-month').textContent = formatPrice(revenue.thisMonth || 0);
+      document.getElementById('dash-rev-total').textContent = formatPrice(revenue.allTime || 0);
 
-      document.getElementById('dash-recent').innerHTML = recent.length
-        ? recent.map(r => `
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:var(--space-3) 0;border-bottom:1px solid var(--border-subtle)">
-              <div>
-                <div style="font-size:var(--text-sm);color:var(--text-primary)">#${r.Id ?? r.id} — Bàn ${r.BanAnId ?? r.banAnId}</div>
-                <div style="font-size:var(--text-xs);color:var(--text-muted)">${formatDate(r.NgayDat ?? r.ngayDat)}</div>
-              </div>
-              <span class="badge ${badgeMap[r.TrangThai ?? r.trangThai] || 'badge-pending'}">
-                ${labelMap[r.TrangThai ?? r.trangThai] || (r.TrangThai ?? r.trangThai)}
-              </span>
-            </div>
-          `).join('')
-        : '<p style="color:var(--text-muted);font-size:var(--text-sm)">Chưa có đặt bàn nào</p>';
+      // Revenue chart
+      const labels = (revenueData || []).map(d => d.label);
+      const revenues = (revenueData || []).map(d => d.revenue);
+      drawRevenueChart(labels, revenues);
 
-      const totalNonAvail = occupied + reserved;
-      const statuses = [
-        { label: 'Trống',     count: available,                   color: 'var(--status-available)' },
-        { label: 'Đang dùng',count: occupied,                   color: 'var(--status-occupied)'  },
-        { label: 'Đã đặt',   count: reserved,                   color: 'var(--status-reserved)'  },
-      ];
+      // Status donut
+      if (statusData && statusData.length) {
+        drawStatusDonut(statusData);
+        updateStatusLegend(statusData);
+      }
 
-      document.getElementById('dash-tables').innerHTML = `
-        ${statuses.map(s => {
-          const pct = tables.length > 0 ? Math.round(s.count / tables.length * 100) : 0;
-          return `
-          <div style="display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4) 0;border-bottom:1px solid var(--border-subtle)">
-            <div style="width:42px;height:42px;border-radius:var(--radius-md);background:rgba(0,0,0,0.2);border:2px solid ${s.color};display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:var(--text-lg);font-weight:600;color:${s.color};flex-shrink:0">${s.count}</div>
-            <div>
-              <div style="font-size:var(--text-sm);color:var(--text-primary)">${s.label}</div>
-              <div style="font-size:var(--text-xs);color:var(--text-muted)">${pct}% tổng số bàn</div>
-            </div>
-            <div style="margin-left:auto;height:4px;flex:1;max-width:80px;background:var(--bg-surface);border-radius:var(--radius-full);overflow:hidden">
-              <div style="height:100%;width:${pct}%;background:${s.color};border-radius:var(--radius-full)"></div>
-            </div>
-          </div>`;}).join('')}
-      `;
+      // Food & rating stats
+      document.getElementById('dash-avg-rating').textContent = food.avgRating || '0.0';
+      document.getElementById('dash-total-reviews').textContent = food.totalReviews || 0;
+      document.getElementById('dash-stars').textContent = '★'.repeat(Math.round(food.avgRating || 0)) + '☆'.repeat(5 - Math.round(food.avgRating || 0));
+      document.getElementById('dash-total-foods').textContent = food.total || 0;
+      document.getElementById('dash-completed').textContent = bookings.completed ?? 0;
+      document.getElementById('dash-cancelled').textContent = bookings.cancelled ?? 0;
+
+      // Top dishes
+      renderTopDishes(topDishes || []);
+
+      // Recent bookings
+      renderRecentBookings(recentBookings || []);
+
+      // Sidebar pending badge
+      const pendingBadge = document.getElementById('pending-badge');
+      if (pendingBadge) {
+        pendingBadge.textContent = bookings.pending ?? 0;
+        pendingBadge.style.display = (bookings.pending ?? 0) > 0 ? 'inline' : 'none';
+      }
 
     } catch (err) {
-      console.error('Dashboard error:', err);
+      console.error('Dashboard load error:', err);
+      Toast.error('Không thể tải dữ liệu dashboard');
     }
   }
+
+  // ── Revenue range switcher ──────────────────────────────────
+  window.setRevenueRange = async function(days) {
+    currentRevenueDays = days;
+    document.querySelectorAll('#chart-7d,#chart-14d,#chart-30d').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`chart-${days}d`).classList.add('active');
+    const data = await DashboardApi.getRevenueByDay(days).catch(() => []);
+    const labels = (data || []).map(d => d.label);
+    const revenues = (data || []).map(d => d.revenue);
+    drawRevenueChart(labels, revenues);
+  };
+
+  // Redraw charts on resize
+  window.addEventListener('resize', () => {
+    if (typeof loadDashboard === 'function') {
+      DashboardApi.getRevenueByDay(currentRevenueDays).then(data => {
+        const labels = (data || []).map(d => d.label);
+        const revenues = (data || []).map(d => d.revenue);
+        drawRevenueChart(labels, revenues);
+      });
+    }
+  });
 
   // ── Init ─────────────────────────────────────────────
   loadDashboard();
