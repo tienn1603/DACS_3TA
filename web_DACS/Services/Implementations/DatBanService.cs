@@ -184,5 +184,33 @@ namespace web_DACS.Services.Implementations
             return ApiResponse.Ok("Đã hủy đơn thành công, bàn đã được giải phóng.");
         }
 
+        public async Task<ApiResponse> DatThemMonAsync(int datBanId, string userId, bool isAdmin, List<(int MonAnId, int SoLuong)> cartItems)
+        {
+            if (string.IsNullOrEmpty(userId))
+                return ApiResponse.Fail("UserId không hợp lệ.");
+
+            if (cartItems == null || cartItems.Count == 0)
+                return ApiResponse.Fail("Danh sách món không hợp lệ.");
+
+            var datBan = await _datBanRepo.GetByIdAsync(datBanId);
+            if (datBan == null)
+                return ApiResponse.Fail("Không tìm thấy đơn đặt bàn.");
+
+            if (!isAdmin && datBan.UserId != userId)
+                return ApiResponse.Fail("Bạn không có quyền thêm món vào đơn này.");
+
+            // Chỉ cho phép thêm món khi đơn đang ở trạng thái Đã xác nhận / Đang dùng (TrangThai = 1)
+            if (datBan.TrangThai == 0)
+                return ApiResponse.Fail("Đơn đang chờ xác nhận, không thể thêm món ngay lúc này.");
+            if (datBan.TrangThai == 4)
+                return ApiResponse.Fail("Đơn đã thanh toán, không thể thêm món.");
+            if (datBan.TrangThai == -1)
+                return ApiResponse.Fail("Đơn đã bị hủy, không thể thêm món.");
+
+            var (success, message) = await _datBanRepo.DatThemMonAsync(datBanId, cartItems);
+            if (!success) return ApiResponse.Fail(message);
+            return ApiResponse.Ok(message);
+        }
+
     }
 }

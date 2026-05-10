@@ -69,4 +69,10 @@ namespace web_DACS.DTOs
         public int SoSao { get; set; }
         public string? NoiDung { get; set; }
     }
+
+    public class DatThemMonRequest
+    {
+        public int DatBanId { get; set; }
+        public List<CartItemDTO> CartItems { get; set; } = new();
+    }
 }

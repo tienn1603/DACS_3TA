@@ -1053,7 +1053,7 @@
                 </td>
                 <td>
                   <div style="display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap">
-                    <button class="btn btn-ghost btn-sm" data-detail="${d.id}" title="Xem chi tiết">🔍</button>
+                    <a class="btn btn-ghost btn-sm" href="reservation-detail.html?id=${d.id}" title="Xem chi tiết">🔍</a>
                     ${actions}
                   </div>
                 </td>
@@ -1075,15 +1075,6 @@
                             Toast.error(err.message || 'Không thể hủy đơn');
                             btn.disabled = false; btn.textContent = 'Hủy';
                         }
-                    });
-                });
-
-                // Bind detail buttons
-                tbody.querySelectorAll('[data-detail]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const id = parseInt(btn.dataset.detail);
-                        const item = data.find(d => (d.id || d.Id) === id);
-                        if (item) showDetailModal(item);
                     });
                 });
 

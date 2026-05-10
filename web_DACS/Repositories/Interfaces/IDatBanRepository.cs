@@ -14,5 +14,6 @@ namespace web_DACS.Repositories.Interfaces
         Task<bool> CancelPendingBookingAsync(int datBanId, string userId);
         Task<bool> CancelPendingBookingByAdminAsync(int datBanId);
         Task<bool> ConfirmBookingAsync(int datBanId);
+        Task<(bool Success, string Message)> DatThemMonAsync(int datBanId, List<(int MonAnId, int SoLuong)> newItems);
     }
 }

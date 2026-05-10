@@ -124,12 +124,22 @@ export const DatBanApi = {
   confirmBooking:(id) => post(`/api/DatBan/ConfirmBooking/${id}`),
   submitRating:  (payload) => post('/api/DatBan/CreateDanhGia', payload),
   cancelByAdmin: (id) => del(`/api/DatBan/cancel-by-admin/${id}`),
+  datThemMon:    (payload) => post('/api/DatBan/DatThemMon', payload),
 };
 
 // ── VNPay ─────────────────────────────────────────────────────
 export const VNPayApi = {
   getQrCode:     (datBanId) => get(`/api/VNPay/qr/${datBanId}`),
   getPaymentUrl: (datBanId) => get(`/api/VNPay/payment-url/${datBanId}`),
+};
+
+// ── Dashboard ─────────────────────────────────────────────────
+export const DashboardApi = {
+  getStats:            () => get('/api/Dashboard/stats'),
+  getRevenueByDay:     (days) => get(`/api/Dashboard/revenue-by-day?days=${days || 7}`),
+  getBookingsByStatus: () => get('/api/Dashboard/bookings-by-status'),
+  getTopDishes:        (top) => get(`/api/Dashboard/top-dishes?top=${top || 5}`),
+  getRecentBookings:   (limit) => get(`/api/Dashboard/recent-bookings?limit=${limit || 8}`),
 };
 
 // ── Utilities ────────────────────────────────────────────────
@@ -214,4 +224,4 @@ export const Toast = {
     success: (msg) => Toast.show(msg, 'success'),
     error: (msg) => Toast.show(msg, 'error'),
     info: (msg) => Toast.show(msg, 'info'),
-}; export default { Auth, Account: AccountApi, MonAn: MonAnApi, BanAn: BanAnApi, DatBan: DatBanApi, VNPay: VNPayApi, Toast, getImageUrl, formatPrice, formatDate };
+}; export default { Auth, Account: AccountApi, MonAn: MonAnApi, BanAn: BanAnApi, DatBan: DatBanApi, VNPay: VNPayApi, Dashboard: DashboardApi, Toast, getImageUrl, formatPrice, formatDate };

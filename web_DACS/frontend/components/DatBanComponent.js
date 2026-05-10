@@ -4,7 +4,7 @@
 //  Depends on: ../js/apiClient.js, shared.css
 // ============================================================
 
-import { DatBanApi, formatDate, formatPrice, Toast } from '../js/apiClient.js';
+import { DatBanApi, MonAnApi, formatDate, formatPrice, Toast, getImageUrl } from '../js/apiClient.js';
 
 export default class DatBanComponent {
   constructor(container, options = {}) {
@@ -199,7 +199,7 @@ export default class DatBanComponent {
         if (action === 'pay')          this._openPaymentModal(item.id);
         if (action === 'cancel')       this._confirmCancel(item);
         if (action === 'cancel-admin') this._confirmCancelAdmin(item);
-        if (action === 'detail')       this._showDetail(item);
+        if (action === 'detail')       window.location.href = `reservation-detail.html?id=${id}`;
       });
     });
   }
@@ -490,6 +490,8 @@ export default class DatBanComponent {
           </div>`).join('')
       : '<p style="color:var(--text-muted);font-size:var(--text-sm)">Không có món ăn kèm</p>';
 
+    // Modal chi tiết — click detail chuyển sang reservation-detail.html rồi nên không cần nút đặt thêm món ở đây
+
     this._modalEl.innerHTML = `
       <div class="modal-overlay" id="detail-modal">
         <div class="modal" style="max-width:500px">
@@ -533,6 +535,130 @@ export default class DatBanComponent {
     const modal = this._modalEl.querySelector('#detail-modal');
     modal.querySelector('.detail-close-btn').addEventListener('click', () => { this._modalEl.innerHTML = ''; });
     modal.addEventListener('click', e => { if (e.target === modal) this._modalEl.innerHTML = ''; });
+  }
+
+  async _openAddDishesModal(item) {
+    let menu = [];
+    try {
+      menu = await MonAnApi.getAll();
+    } catch {
+      Toast.error('Không thể tải danh sách món ăn');
+      return;
+    }
+
+    const selected = {};
+
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.id = 'db-adm-overlay';
+    overlay.innerHTML = `
+      <div class="modal" id="db-adm-modal" style="max-width:640px;width:95vw;max-height:90vh;display:flex;flex-direction:column">
+        <div class="modal__header" style="padding:var(--space-5) var(--space-6);border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+          <div>
+            <h3 style="font-size:var(--text-lg);font-weight:600;margin:0">Đặt thêm món</h3>
+            <p style="font-size:var(--text-xs);color:var(--text-muted);margin:var(--space-1) 0 0">Bàn ${item.soBan} · Đơn #${item.id}</p>
+          </div>
+          <button class="modal__close" id="db-adm-close">✕</button>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:var(--space-5) var(--space-6)">
+          <div style="display:flex;flex-direction:column;gap:var(--space-3)">
+            ${menu.map(m => {
+              const id = m.id ?? m.Id ?? 0;
+              const tenMon = m.tenMon ?? m.TenMon ?? '';
+              const gia = m.gia ?? m.Gia ?? 0;
+              const hinh = m.hinhAnh ?? m.HinhAnh ?? '';
+              const imgSrc = hinh ? getImageUrl(hinh) : null;
+              return `
+              <div data-id="${id}" data-name="${tenMon}" data-price="${gia}" style="display:flex;align-items:center;gap:var(--space-4);padding:var(--space-3);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);cursor:pointer;transition:border-color .15s">
+                <div style="width:56px;height:56px;flex-shrink:0;border-radius:var(--radius-md);overflow:hidden;background:var(--bg-tertiary);display:flex;align-items:center;justify-content:center;font-size:1.5rem">
+                  ${imgSrc ? `<img src="${imgSrc}" alt="${tenMon}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='🍜'" />` : '🍜'}
+                </div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-weight:500;font-size:var(--text-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${tenMon}</div>
+                  <div style="font-size:var(--text-xs);color:var(--accent-primary);font-weight:600;margin-top:2px">${formatPrice(gia)}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:var(--space-2);flex-shrink:0">
+                  <button class="db-adm-dec" data-id="${id}" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border-active);background:transparent;color:var(--accent-primary);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center">−</button>
+                  <span id="db-adm-qty-${id}" style="min-width:24px;text-align:center;font-weight:600;font-size:var(--text-sm)">0</span>
+                  <button class="db-adm-inc" data-id="${id}" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--accent-primary);background:var(--accent-primary);color:#fff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center">+</button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+        <div style="padding:var(--space-5) var(--space-6);border-top:1px solid var(--border-subtle);flex-shrink:0;background:var(--bg-secondary)">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-size:var(--text-xs);color:var(--text-muted)">Tổng thêm</div>
+              <div id="db-adm-total" style="font-size:var(--text-xl);font-weight:700;color:var(--accent-primary)">0đ</div>
+            </div>
+            <div style="display:flex;gap:var(--space-3)">
+              <button class="btn btn-ghost" id="db-adm-cancel">Hủy</button>
+              <button class="btn btn-primary" id="db-adm-submit" disabled>Đặt thêm</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+    document.body.appendChild(overlay);
+
+    const recalc = () => {
+      let total = 0;
+      Object.keys(selected).forEach(id => {
+        if (selected[id] > 0) {
+          const el = document.getElementById(`db-adm-qty-${id}`);
+          const row = overlay.querySelector(`[data-id="${id}"]`);
+          const price = parseInt(row?.dataset.price || '0', 10);
+          if (el) el.textContent = selected[id];
+          total += selected[id] * price;
+        }
+      });
+      document.getElementById('db-adm-total').textContent = formatPrice(total);
+      document.getElementById('db-adm-submit').disabled = Object.values(selected).every(v => v === 0);
+    };
+
+    overlay.addEventListener('click', e => {
+      const id = e.target.dataset.id;
+      if (!id) return;
+      if (e.target.classList.contains('db-adm-inc')) {
+        selected[id] = (selected[id] || 0) + 1;
+        recalc();
+      }
+      if (e.target.classList.contains('db-adm-dec')) {
+        if ((selected[id] || 0) > 0) {
+          selected[id]--;
+          if (selected[id] === 0) delete selected[id];
+          recalc();
+        }
+      }
+    });
+
+    const closeModal = () => { overlay.remove(); };
+    document.getElementById('db-adm-close').addEventListener('click', closeModal);
+    document.getElementById('db-adm-cancel').addEventListener('click', closeModal);
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+
+    document.getElementById('db-adm-submit').addEventListener('click', async () => {
+      const items = Object.entries(selected)
+        .filter(([, qty]) => qty > 0)
+        .map(([id, qty]) => ({ Id: parseInt(id, 10), Qty: qty }));
+
+      if (!items.length) return;
+
+      const btn = document.getElementById('db-adm-submit');
+      btn.disabled = true; btn.textContent = 'Đang xử lý…';
+
+      try {
+        await DatBanApi.datThemMon({ datBanId: item.id, cartItems: items });
+        Toast.success('Đã thêm món thành công!');
+        closeModal();
+        this._modalEl.innerHTML = '';
+        await this._loadItems();
+      } catch (err) {
+        Toast.error(err.message || 'Thêm món thất bại');
+        btn.disabled = false; btn.textContent = 'Đặt thêm';
+      }
+    });
   }
 
   _setLoading(val) {
