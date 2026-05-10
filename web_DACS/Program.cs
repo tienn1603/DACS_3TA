@@ -64,7 +64,6 @@ builder.Services.AddScoped<IMonAnService, MonAnService>();
 builder.Services.AddScoped<IDatBanService, DatBanService>();
 builder.Services.AddScoped<IBanAnService, BanAnService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
-
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -123,7 +122,13 @@ app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(
         Path.Combine(builder.Environment.ContentRootPath, "frontend")),
-    RequestPath = "/frontend"
+    RequestPath = "/frontend",
+    OnPrepareResponse = ctx =>
+    {
+        ctx.Context.Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
+        ctx.Context.Response.Headers["Pragma"] = "no-cache";
+        ctx.Context.Response.Headers["Expires"] = "0";
+    }
 });
 
 
