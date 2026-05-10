@@ -100,7 +100,7 @@ export default class ReservationDetailComponent {
         <div style="font-family:var(--font-display);font-size:6rem;font-weight:300;color:var(--border-active);line-height:1">${code}</div>
         <div style="font-size:var(--text-lg);color:var(--text-muted);margin-top:var(--space-4)">${msg}</div>
         <div style="margin-top:var(--space-8);display:flex;gap:var(--space-4);justify-content:center">
-          <a href="profile.html" class="btn btn-secondary">← Lịch sử đặt bàn</a>
+          <a href="index.html" class="btn btn-secondary">← Lịch sử đặt bàn</a>
           <a href="index.html"   class="btn btn-ghost">Trang chủ</a>
         </div>
       </div>`;
@@ -207,7 +207,7 @@ export default class ReservationDetailComponent {
       <nav class="breadcrumb">
         <a href="index.html">Trang chủ</a>
         <span class="breadcrumb__sep">›</span>
-        <a href="profile.html">Tài khoản</a>
+        <a href="index.html">Tài khoản</a>
         <span class="breadcrumb__sep">›</span>
         <span class="breadcrumb__current">Đơn #${r.id}</span>
       </nav>`;
@@ -311,7 +311,7 @@ export default class ReservationDetailComponent {
     // Action bar
     const actionBarHTML = `
       <div class="action-bar">
-        <a href="profile.html" class="btn btn-ghost">
+        <a href="index.html" class="btn btn-ghost">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="19" y1="12" x2="5" y2="12"/>
             <polyline points="12 19 5 12 12 5"/>
@@ -342,7 +342,7 @@ export default class ReservationDetailComponent {
         ${actionBarHTML}
       </div>`;
 
-    // Bind action buttons
+    this._injectPrintInvoice();
     this._bindActions();
   }
 
@@ -394,5 +394,41 @@ export default class ReservationDetailComponent {
       Toast.error(err.message || 'Không thể hủy đơn này');
       btn.disabled = false; btn.textContent = 'Hủy đặt bàn';
     }
+  }
+
+  _injectPrintInvoice() {
+    requestAnimationFrame(() => {
+      const r = this.res;
+      const now = new Date();
+
+      const piMeta = document.getElementById('pi-meta');
+      if (piMeta) piMeta.innerHTML =
+        `Ngày: ${now.toLocaleDateString('vi-VN')} · Giờ: ${now.toLocaleTimeString('vi-VN')} · Bàn: ${r.soBan}`;
+
+      const piCustomer = document.getElementById('pi-customer');
+      if (piCustomer) piCustomer.innerHTML = `
+        <div class="pi-customer-item"><span class="pi-customer-label">Khách hàng:</span> ${r.tenKhachHang}</div>
+        <div class="pi-customer-item"><span class="pi-customer-label">SĐT:</span> ${r.soDienThoai}</div>
+        <div class="pi-customer-item"><span class="pi-customer-label">Đơn số:</span> #${String(r.id).padStart(5, '0')}</div>`;
+
+      const piTbody = document.getElementById('pi-tbody');
+      if (piTbody) {
+        piTbody.innerHTML = r.dishes.map((d, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${d.tenMon}</td>
+            <td>${d.soLuong}</td>
+            <td>${formatPrice(d.gia)}</td>
+            <td>${formatPrice(d.gia * d.soLuong)}</td>
+          </tr>`).join('');
+      }
+
+      const piTotal = document.getElementById('pi-total');
+      if (piTotal) piTotal.innerHTML = `TỔNG CỘNG: <strong>${formatPrice(r.total)}</strong>`;
+
+      // Hide QR section — will be replaced by VietQR modal
+      const piQrSection = document.getElementById('pi-qr-section');
+      if (piQrSection) piQrSection.style.display = 'none';
+    });
   }
 }

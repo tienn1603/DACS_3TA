@@ -126,6 +126,12 @@ export const DatBanApi = {
   cancelByAdmin: (id) => del(`/api/DatBan/cancel-by-admin/${id}`),
 };
 
+// ── VNPay ─────────────────────────────────────────────────────
+export const VNPayApi = {
+  getQrCode:     (datBanId) => get(`/api/VNPay/qr/${datBanId}`),
+  getPaymentUrl: (datBanId) => get(`/api/VNPay/payment-url/${datBanId}`),
+};
+
 // ── Utilities ────────────────────────────────────────────────
 export function getImageUrl(path, fallback = '/assets/placeholder-food.jpg') {
   if (!path) return fallback;
@@ -208,4 +214,4 @@ export const Toast = {
     success: (msg) => Toast.show(msg, 'success'),
     error: (msg) => Toast.show(msg, 'error'),
     info: (msg) => Toast.show(msg, 'info'),
-}; export default { Auth, Account: AccountApi, MonAn: MonAnApi, BanAn: BanAnApi, DatBan: DatBanApi, Toast, getImageUrl, formatPrice, formatDate };
+}; export default { Auth, Account: AccountApi, MonAn: MonAnApi, BanAn: BanAnApi, DatBan: DatBanApi, VNPay: VNPayApi, Toast, getImageUrl, formatPrice, formatDate };

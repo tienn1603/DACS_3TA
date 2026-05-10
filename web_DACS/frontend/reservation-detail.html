@@ -442,12 +442,90 @@
     /* ── Print styles ────────────────────────────────────── */
     @media print {
       .navbar, .action-bar, .breadcrumb { display: none !important; }
+      .rdc-qr-overlay { display: none !important; }
       .detail-page { padding-top: var(--space-6); }
       .detail-page::before { display: none; }
       body { background: white; color: black; }
       .order-header, .dishes-card, .timeline-card {
         box-shadow: none;
         border: 1px solid #ddd;
+      }
+    }
+
+    /* ── Print Invoice Template ───────────────────────────── */
+    .print-invoice { display: none; }
+
+    @media print {
+      .print-invoice {
+        display: block !important;
+        padding: 20px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 13px;
+        color: #1a1a1a;
+      }
+      .print-invoice * { color: #1a1a1a !important; }
+
+      .pi-header {
+        text-align: center;
+        border-bottom: 2px dashed #ccc;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+      }
+      .pi-brand { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+      .pi-title { font-size: 16px; font-weight: 600; letter-spacing: 0.1em; margin-bottom: 8px; }
+      .pi-meta { font-size: 11px; color: #666; }
+
+      .pi-customer {
+        margin-bottom: 14px;
+        padding: 8px 12px;
+        background: #f9f9f9;
+        border-radius: 4px;
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+
+      .pi-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 12px;
+      }
+      .pi-table th, .pi-table td {
+        border: 1px solid #ddd;
+        padding: 6px 8px;
+        text-align: left;
+      }
+      .pi-table th { background: #f0f0f0; font-weight: 600; }
+      .pi-table td:nth-child(3),
+      .pi-table td:nth-child(4),
+      .pi-table td:nth-child(5) { text-align: right; }
+
+      .pi-total {
+        text-align: right;
+        font-size: 16px;
+        font-weight: 700;
+        padding: 8px 0;
+        border-top: 2px solid #1a1a1a;
+        margin-bottom: 16px;
+      }
+
+      .pi-qr-section {
+        text-align: center;
+        padding: 12px;
+        border: 1px dashed #ccc;
+        border-radius: 6px;
+        margin-bottom: 16px;
+      }
+      .pi-qr-label { font-size: 12px; color: #666; margin-bottom: 8px; }
+      .pi-qr-section img { width: 160px; height: 160px; }
+      .pi-qr-amount { font-size: 15px; font-weight: 700; color: #2aab8c; margin-top: 6px; }
+
+      .pi-footer {
+        text-align: center;
+        font-size: 12px;
+        color: #888;
+        border-top: 1px solid #eee;
+        padding-top: 10px;
       }
     }
 
@@ -465,6 +543,83 @@
       .action-bar      { flex-direction: column; align-items: stretch; }
       .action-bar__right { margin-left: 0; }
     }
+
+    /* ── QR Modal ────────────────────────────────────────────── */
+    .rdc-qr-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0,0,0,0.55); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .rdc-qr-overlay.active { opacity: 1; pointer-events: all; }
+
+    .rdc-qr-modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-2xl);
+      padding: 0;
+      width: 340px;
+      max-width: calc(100vw - 2rem);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+      transform: scale(0.9);
+      transition: transform 0.25s ease;
+      overflow: hidden;
+    }
+    .rdc-qr-overlay.active .rdc-qr-modal { transform: scale(1); }
+
+    .rdc-qr-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-4) var(--space-6);
+      border-bottom: 1px solid var(--border-subtle);
+      background: linear-gradient(135deg, rgba(42,171,184,0.08), rgba(26,122,138,0.05));
+    }
+    .rdc-qr-title { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 500; color: var(--text-primary); }
+    .rdc-qr-close {
+      background: none; border: none; cursor: pointer; font-size: 1.2rem;
+      color: var(--text-muted); padding: var(--space-1); line-height: 1;
+      border-radius: var(--radius-md); transition: all var(--transition-fast);
+    }
+    .rdc-qr-close:hover { background: rgba(224,92,92,0.12); color: #e05555; }
+
+    .rdc-qr-body {
+      padding: var(--space-8);
+      display: flex; flex-direction: column; align-items: center; gap: var(--space-4);
+      text-align: center;
+    }
+    .rdc-qr-amount {
+      font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 300;
+      color: var(--accent-primary);
+    }
+    .rdc-qr-img {
+      width: 220px; height: 220px; border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      background: white; padding: var(--space-4);
+    }
+    .rdc-qr-label { font-size: var(--text-sm); color: var(--text-muted); }
+    .rdc-qr-id { font-size: var(--text-xs); color: var(--text-muted); font-family: var(--font-mono); }
+
+    .rdc-spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border-subtle);
+      border-top-color: var(--accent-primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Print: include QR ───────────────────────────────────── */
+    @media print {
+      .navbar, .action-bar, .breadcrumb { display: none !important; }
+      .rdc-qr-overlay { display: none !important; }
+      .detail-page { padding-top: var(--space-6); }
+      .detail-page::before { display: none; }
+      body { background: white; color: black; }
+      .order-header, .dishes-card, .timeline-card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+      }
+    }
   </style>
 </head>
 <body>
@@ -478,7 +633,7 @@
     <ul class="navbar__nav">
       <li><a href="index.html">Trang chủ</a></li>
       <li><a href="index.html#menu">Thực đơn</a></li>
-      <li><a href="profile.html">Tài khoản</a></li>
+      <li><a href="index.html">Tài khoản</a></li>
     </ul>
     <div class="navbar__actions" id="navbar-actions"></div>
   </nav>
@@ -486,6 +641,31 @@
   <div class="detail-page">
     <div class="detail-container" id="page-root">
       <!-- Component renders here (skeleton → content or error) -->
+    </div>
+  </div>
+
+  <!-- Print Invoice Template (only visible when printing) -->
+  <div class="print-invoice" id="print-invoice">
+    <div class="pi-header">
+      <div class="pi-brand">🌊 3TA Restaurant</div>
+      <div class="pi-title">HÓA ĐƠN THANH TOÁN</div>
+      <div class="pi-meta" id="pi-meta"></div>
+    </div>
+    <div class="pi-customer" id="pi-customer"></div>
+    <table class="pi-table" id="pi-table">
+      <thead>
+        <tr><th>STT</th><th>Tên món</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr>
+      </thead>
+      <tbody id="pi-tbody"></tbody>
+    </table>
+    <div class="pi-total" id="pi-total"></div>
+    <div class="pi-qr-section" id="pi-qr-section">
+      <div class="pi-qr-label">Quét mã VNPay để thanh toán</div>
+      <img id="pi-qr-img" src="" alt="QR Code" />
+      <div class="pi-qr-amount" id="pi-qr-amount"></div>
+    </div>
+    <div class="pi-footer">
+      <p>Cảm ơn quý khách! Hẹn gặp lại!</p>
     </div>
   </div>
 

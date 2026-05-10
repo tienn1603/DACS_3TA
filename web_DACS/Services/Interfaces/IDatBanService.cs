@@ -2,6 +2,7 @@ namespace web_DACS.Services.Interfaces
 {
     public interface IDatBanService
     {
+        Task<ApiResponse> GetByIdAsync(int datBanId);
         Task<ApiResponse> GetAllAsync();
         Task<ApiResponse> GetMyHistoryAsync(string userId);
         Task<ApiResponse> CreateAsync(

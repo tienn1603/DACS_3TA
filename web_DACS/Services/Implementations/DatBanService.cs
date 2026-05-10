@@ -23,6 +23,13 @@ namespace web_DACS.Services.Implementations
             _danhGiaRepo = danhGiaRepo;
         }
 
+        public async Task<ApiResponse> GetByIdAsync(int datBanId)
+        {
+            var item = await _datBanRepo.GetByIdAsync(datBanId);
+            if (item == null) return ApiResponse.Fail("Không tìm thấy đơn đặt bàn.");
+            return ApiResponse.Ok("Lấy thông tin thành công.", item);
+        }
+
         public async Task<ApiResponse> GetAllAsync()
         {
             var items = await _datBanRepo.GetAllAsync();
@@ -114,6 +121,7 @@ namespace web_DACS.Services.Implementations
             int count = 0;
             foreach (var booking in expiredBookings)
             {
+                if (string.IsNullOrEmpty(booking.UserId)) continue;
                 var success = await _datBanRepo.CancelPendingBookingAsync(booking.Id, booking.UserId);
                 if (success)
                 {
