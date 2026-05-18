@@ -145,9 +145,11 @@
     }
 
     .info-cell__value--accent {
-      font-family: var(--font-display);
+      font-family: var(--font-mono);
       font-size: var(--text-xl);
       color: var(--accent-primary);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
     }
 
     /* ── Status Timeline ─────────────────────────────────── */
@@ -328,6 +330,7 @@
     }
 
     .dish-item__unit {
+      font-family: var(--font-mono);
       font-size: var(--text-xs);
       color: var(--text-muted);
     }
@@ -347,26 +350,32 @@
       border-radius: var(--radius-md);
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
       font-size: var(--text-sm);
       font-weight: 500;
       color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
     }
 
     .dish-item__unit-price {
+      font-family: var(--font-mono);
       font-size: var(--text-xs);
       color: var(--text-muted);
       flex-shrink: 0;
       min-width: 80px;
       text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
     .dish-item__subtotal {
-      font-family: var(--font-display);
+      font-family: var(--font-mono);
       font-size: var(--text-lg);
-      color: var(--text-primary);
+      font-weight: 500;
+      color: var(--accent-primary);
       flex-shrink: 0;
       min-width: 110px;
       text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Summary footer */
@@ -398,9 +407,11 @@
     }
 
     .summary-row--total .summary-row__value {
-      font-family: var(--font-display);
+      font-family: var(--font-mono);
       font-size: var(--text-2xl);
+      font-weight: 500;
       color: var(--accent-primary);
+      font-variant-numeric: tabular-nums;
     }
 
     /* ── Action Bar ──────────────────────────────────────── */

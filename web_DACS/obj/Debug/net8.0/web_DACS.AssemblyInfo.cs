@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("web_DACS")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cd8d617c355debafb9eab0eecd571b76043ec95b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dc1a2b0c09dcf34c78f3b01eb4849be748938f8d")]
 [assembly: System.Reflection.AssemblyProductAttribute("web_DACS")]
 [assembly: System.Reflection.AssemblyTitleAttribute("web_DACS")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

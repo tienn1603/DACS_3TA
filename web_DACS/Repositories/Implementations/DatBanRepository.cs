@@ -48,8 +48,8 @@ namespace web_DACS.Repositories.Implementations
         public async Task<List<DatBan>> GetExpiredPendingBookingsAsync(DateTime now)
         {
             return await _context.DatBans
-                .Where(b => b.TrangThai == 0 
-                       && b.GioDenDuyKien.AddMinutes(1) < now)
+                .Where(b => b.TrangThai == 0
+                       && b.GioDenDuyKien.AddMinutes(30) < now)
                 .ToListAsync();
         }
         public async Task<DatBan?> GetActiveBookingForTableAsync(int banAnId, string? userId, bool isAdmin)

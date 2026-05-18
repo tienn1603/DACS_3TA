@@ -8,6 +8,40 @@ using web_DACS.Services.Interfaces;
 
 namespace web_DACS.Controllers.Api
 {
+    // ── Nested DTOs ────────────────────────────────────────────
+    public class ChiTietDto
+    {
+        public int Id { get; set; }
+        public int MonAnId { get; set; }
+        public int SoLuong { get; set; }
+        public string? TenMon { get; set; }
+        public decimal? Gia { get; set; }
+        public string? HinhAnh { get; set; }
+    }
+
+    public class DanhGiaDto
+    {
+        public int SoSao { get; set; }
+        public string? NoiDung { get; set; }
+    }
+
+    // DTO cho API trả về lịch sử đặt bàn
+    // (DatBan.BanAn bị [JsonIgnore] nên phải map tường minh)
+    public class BookingHistoryDto
+    {
+        public int Id { get; set; }
+        public string TenKhachHang { get; set; } = "";
+        public string SoDienThoai { get; set; } = "";
+        public DateTime NgayDat { get; set; }
+        public DateTime GioDenDuyKien { get; set; }
+        public int TrangThai { get; set; }
+        public decimal? TongTien { get; set; }
+        public int BanAnId { get; set; }
+        public string? BanSo { get; set; }
+        public List<ChiTietDto> ChiTietDatMons { get; set; } = new();
+        public List<DanhGiaDto> DanhGias { get; set; } = new();
+    }
+
     [Route("api/[controller]")]
     [ApiController]
     [Authorize(Roles = "Admin,User")]
@@ -27,7 +61,41 @@ namespace web_DACS.Controllers.Api
         public async Task<IActionResult> GetIndex()
         {
             var result = await _datBanService.GetAllAsync();
-            return result; // Trả thẳng ApiResponse, KHÔNG bọc thêm Ok()
+            if (!result.Status)
+                return result;
+
+            var raw = result.Data as IEnumerable<object>;
+            var dtoList = (raw ?? Enumerable.Empty<object>())
+                .OfType<DatBan>()
+                .Select(b => new BookingHistoryDto
+                {
+                    Id = b.Id,
+                    TenKhachHang = b.TenKhachHang,
+                    SoDienThoai = b.SoDienThoai,
+                    NgayDat = b.NgayDat,
+                    GioDenDuyKien = b.GioDenDuyKien,
+                    TrangThai = b.TrangThai,
+                    TongTien = b.TongTien,
+                    BanAnId = b.BanAnId,
+                    BanSo = b.BanAn?.SoBan,
+                    ChiTietDatMons = b.ChiTietDatMons?.Select(ct => new ChiTietDto
+                    {
+                        Id = ct.Id,
+                        MonAnId = ct.MonAnId,
+                        SoLuong = ct.SoLuong,
+                        TenMon = ct.MonAn?.TenMon,
+                        Gia = ct.MonAn?.Gia,
+                        HinhAnh = ct.MonAn?.HinhAnh,
+                    }).ToList() ?? new List<ChiTietDto>(),
+                    DanhGias = b.DanhGias?.Select(dg => new DanhGiaDto
+                    {
+                        SoSao = dg.SoSao,
+                        NoiDung = dg.NoiDung,
+                    }).ToList() ?? new List<DanhGiaDto>(),
+                })
+                .ToList();
+
+            return ApiResponse.Ok("Lấy danh sách thành công.", dtoList);
         }
 
         [HttpPost("Create")]
@@ -87,7 +155,42 @@ namespace web_DACS.Controllers.Api
                 return Unauthorized(ApiResponse.Fail("UserId không hợp lệ."));
 
             var result = await _datBanService.GetMyHistoryAsync(userId);
-            return result; // Trả thẳng ApiResponse
+            if (!result.Status)
+                return result;
+
+            // Map entity → DTO để tránh [JsonIgnore] trên BanAn
+            var raw = result.Data as IEnumerable<object>;
+            var dtoList = (raw ?? Enumerable.Empty<object>())
+                .OfType<DatBan>()
+                .Select(b => new BookingHistoryDto
+                {
+                    Id = b.Id,
+                    TenKhachHang = b.TenKhachHang,
+                    SoDienThoai = b.SoDienThoai,
+                    NgayDat = b.NgayDat,
+                    GioDenDuyKien = b.GioDenDuyKien,
+                    TrangThai = b.TrangThai,
+                    TongTien = b.TongTien,
+                    BanAnId = b.BanAnId,
+                    BanSo = b.BanAn?.SoBan,
+                    ChiTietDatMons = b.ChiTietDatMons?.Select(ct => new ChiTietDto
+                    {
+                        Id = ct.Id,
+                        MonAnId = ct.MonAnId,
+                        SoLuong = ct.SoLuong,
+                        TenMon = ct.MonAn?.TenMon,
+                        Gia = ct.MonAn?.Gia,
+                        HinhAnh = ct.MonAn?.HinhAnh,
+                    }).ToList() ?? new List<ChiTietDto>(),
+                    DanhGias = b.DanhGias?.Select(dg => new DanhGiaDto
+                    {
+                        SoSao = dg.SoSao,
+                        NoiDung = dg.NoiDung,
+                    }).ToList() ?? new List<DanhGiaDto>(),
+                })
+                .ToList();
+
+            return ApiResponse.Ok("Lấy lịch sử thành công.", dtoList);
         }
 
         [HttpDelete("cancel/{id}")]

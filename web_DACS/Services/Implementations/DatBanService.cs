@@ -56,6 +56,10 @@ namespace web_DACS.Services.Implementations
             if (isBlocked)
                 return ApiResponse.Fail("Tài khoản của bạn hiện đang bị chặn.");
 
+            // Không cho đặt bàn nếu giờ đến đã qua
+            if (gioDenDuyKien < DateTime.Now)
+                return ApiResponse.Fail("Giờ đến dự kiến không hợp lệ. Vui lòng chọn thời gian trong tương lai.");
+
             // Kiểm tra giới hạn đặt đơn
             if (await _datBanRepo.GetActiveBookingCountByUserAsync(userId) >= 2)
                 return ApiResponse.Fail("Bạn đã có 2 đơn đặt bàn đang chờ, không thể đặt thêm.");
