@@ -123,7 +123,25 @@
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border-subtle);
       border-bottom: 1px solid var(--border-subtle);
-      padding: var(--space-6) 0;
+      padding: var(--space-8) 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stats-bar::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+    }
+
+    .stats-bar::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(42,171,184,0.3), transparent);
     }
 
     .stats-bar__inner {
@@ -131,19 +149,43 @@
       justify-content: center;
       gap: var(--space-16);
       flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
     }
 
     .stat-item {
       text-align: center;
+      padding: 0 var(--space-4);
+      position: relative;
+    }
+
+    .stat-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: calc(var(--space-16) / -2 + 0px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1px;
+      height: 40px;
+      background: var(--border-subtle);
     }
 
     .stat-item__num {
-      font-family: var(--font-display);
+      font-family: var(--font-body);
       font-size: var(--text-3xl);
       font-weight: 600;
-      color: var(--accent-primary);
       line-height: 1;
+      color: var(--accent-primary);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      display: block;
+      margin-bottom: var(--space-1);
+      transition: transform 0.2s ease;
     }
+
+    .stat-item__num:hover { transform: scale(1.04); }
 
     .stat-item__label {
       font-size: var(--text-xs);
@@ -438,7 +480,7 @@
     }
 
     .cart-total__label { font-size: var(--text-sm); color: var(--text-muted); }
-    .cart-total__amount { font-family: var(--font-display); font-size: var(--text-xl); color: var(--accent-primary); }
+    .cart-total__amount { font-family: var(--font-mono); font-size: var(--text-md); color: var(--accent-primary); font-weight: 500; font-variant-numeric: tabular-nums; }
 
     /* ── Navbar user info ───────────────────────────────── */
     .user-chip {
@@ -525,19 +567,19 @@
     <div class="stats-bar">
         <div class="stats-bar__inner">
             <div class="stat-item">
-                <div class="stat-item__num">50+</div>
+                <span class="stat-item__num" style="color:var(--accent-primary)">50+</span>
                 <div class="stat-item__label">Món ăn đặc sắc</div>
             </div>
             <div class="stat-item">
-                <div class="stat-item__num" id="stat-tables">—</div>
+                <span class="stat-item__num" id="stat-tables">—</span>
                 <div class="stat-item__label">Bàn ăn</div>
             </div>
             <div class="stat-item">
-                <div class="stat-item__num">10+</div>
+                <span class="stat-item__num" style="color:var(--text-secondary)">10+</span>
                 <div class="stat-item__label">Năm kinh nghiệm</div>
             </div>
             <div class="stat-item">
-                <div class="stat-item__num">4.9★</div>
+                <span class="stat-item__num" style="color:#f59e0b" id="stat-rating">4.9★</span>
                 <div class="stat-item__label">Đánh giá khách hàng</div>
             </div>
         </div>
@@ -874,7 +916,7 @@
             list.innerHTML = [...cart.values()].map(({ item, qty }) => `
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:var(--text-sm);color:var(--text-secondary)">
               <span>${item.tenMonAn} × ${qty}</span>
-              <span style="color:var(--accent-primary)">${formatPrice(item.gia * qty)}</span>
+              <span style="font-family:var(--font-mono);font-weight:500;color:var(--accent-primary);font-variant-numeric:tabular-nums">${formatPrice(item.gia * qty)}</span>
             </div>
           `).join('');
         }
@@ -898,7 +940,20 @@
         async function loadTables() {
             try {
                 tables = await BanAnApi.getAll();
-                document.getElementById('stat-tables').textContent = tables.length;
+                const target = tables.length;
+                const el = document.getElementById('stat-tables');
+                el.textContent = '0';
+                el.classList.add('stat-item__num');
+                // Count-up animation
+                const duration = 700;
+                const start = performance.now();
+                function step(now) {
+                    const elapsed = Math.min(now - start, duration);
+                    const progress = 1 - Math.pow(1 - elapsed / duration, 3);
+                    el.textContent = Math.round(target * progress);
+                    if (elapsed < duration) requestAnimationFrame(step);
+                }
+                requestAnimationFrame(step);
                 renderTableGrid();
             } catch (err) {
                 document.getElementById('table-grid').innerHTML =
@@ -958,8 +1013,8 @@
             if (!selectedTableId) { Toast.error('Vui lòng chọn bàn'); return; }
 
             const cartItems = [...cart.values()].map(({ item, qty }) => ({
-                id: item.id,
-                qty: qty,
+                Id: item.id,
+                Qty: qty,
             }));
 
             const btn = document.getElementById('btn-reserve');
@@ -968,11 +1023,11 @@
 
             try {
                 await DatBanApi.create({
-                    banAnId: selectedTableId,
-                    tenKhachHang: tenKhachHang,
-                    soDienThoai: soDienThoai,
-                    gioDenDuyKien: new Date(ngayDat).toISOString(),
-                    cartItems: cartItems,
+                    BanAnId: selectedTableId,
+                    TenKhachHang: tenKhachHang,
+                    SoDienThoai: soDienThoai,
+                    GioDenDuyKien: new Date(ngayDat).toISOString(),
+                    CartItems: cartItems,
                 });
 
                 Toast.success('Đặt bàn thành công!');
@@ -1019,8 +1074,9 @@
                     const key = String(d.trangThai ?? d.TrangThai ?? '');
                     const cfg = statusConfig[key] || { label: key, badgeClass: 'badge-pending', textColor: '#6b7280', bgColor: '#f3f4f6' };
                     const trangThai = d.trangThai ?? d.TrangThai;
-                    const hasRating = d.danhGia || d.DanhGia || d.hasRating;
-                    const danhGia = d.danhGia || d.DanhGia;
+                    const danhGiaList = d.danhGias || d.DanhGias || [];
+                    const danhGia = danhGiaList[0] || d.danhGia || d.DanhGia || null;
+                    const hasRating = danhGia !== null;
 
                     // Actions based on status
                     let actions = '—';
@@ -1044,7 +1100,7 @@
               <tr data-id="${d.id}">
                 <td style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--text-muted)">#${d.id}</td>
                 <td>${formatDate(d.ngayDat || d.NgayDat)}</td>
-                <td>Bàn ${d.banAnId || d.BanAnId || d.banAn?.soBan || d.BanAn?.SoBan || '?'}</td>
+                <td>${d.banSo || d.BanSo || `Bàn ${d.banAnId || d.BanAnId || '?'}`}</td>
                 <td>
                   <span style="display:inline-block;padding:3px 10px;border-radius:12px;font-size:var(--text-xs);font-weight:600;
                     color:${cfg.textColor};background:${cfg.bgColor}">
@@ -1093,13 +1149,13 @@
         // ── Detail Modal ───────────────────────────────────────
         function showDetailModal(item) {
             const chiTiet = item.chiTietDatMons || item.ChiTietDatMons || [];
-            const total = chiTiet.reduce((s, ct) => s + (ct.soLuong || ct.SoLuong) * (ct.monAn?.gia || ct.MonAn?.Gia || 0), 0);
+            const total = chiTiet.reduce((s, ct) => s + (ct.soLuong || ct.SoLuong) * (ct.gia || ct.Gia || 0), 0);
 
             const chiTietHtml = chiTiet.length
                 ? chiTiet.map(ct => `
                   <div style="display:flex;justify-content:space-between;padding:var(--space-2) 0;border-bottom:1px solid var(--border-subtle)">
-                    <span style="color:var(--text-secondary)">${ct.monAn?.tenMon || ct.MonAn?.TenMon || '?'} × ${ct.soLuong || ct.SoLuong}</span>
-                    <span style="color:var(--accent-primary)">${formatPrice((ct.soLuong || ct.SoLuong) * (ct.monAn?.gia || ct.MonAn?.Gia || 0))}</span>
+                    <span style="color:var(--text-secondary)">${ct.tenMon || ct.TenMon || '?'} × ${ct.soLuong || ct.SoLuong}</span>
+                    <span style="font-family:var(--font-mono);font-weight:500;color:var(--accent-primary);font-variant-numeric:tabular-nums">${formatPrice((ct.soLuong || ct.SoLuong) * (ct.gia || ct.Gia || 0))}</span>
                   </div>`).join('')
                 : '<p style="color:var(--text-muted);font-size:var(--text-sm)">Không có món ăn kèm</p>';
 
@@ -1137,7 +1193,7 @@
                   ${chiTiet.length ? `
                   <div style="display:flex;justify-content:space-between;align-items:center;padding-top:var(--space-3);border-top:2px solid var(--border-subtle)">
                     <span style="font-weight:600;color:var(--text-primary)">Tổng cộng</span>
-                    <span style="font-family:var(--font-display);font-size:var(--text-xl);color:var(--accent-primary)">${formatPrice(total)}</span>
+                    <span style="font-family:var(--font-mono);font-size:var(--text-md);color:var(--accent-primary);font-weight:500;font-variant-numeric:tabular-nums">${formatPrice(total)}</span>
                   </div>` : ''}
                 </div>
               </div>
@@ -1153,7 +1209,7 @@
             if (!item) return;
 
             const chiTiet = item.chiTietDatMons || item.ChiTietDatMons || [];
-            const total = chiTiet.reduce((s, ct) => s + (ct.soLuong || ct.SoLuong) * (ct.monAn?.gia || ct.MonAn?.Gia || 0), 0);
+            const total = chiTiet.reduce((s, ct) => s + (ct.soLuong || ct.SoLuong) * (ct.gia || ct.Gia || 0), 0);
 
             const modal = document.createElement('div');
             modal.className = 'modal-overlay';
@@ -1166,7 +1222,7 @@
                 <div style="padding:var(--space-5)">
                   <div style="text-align:center;margin-bottom:var(--space-6)">
                     <div style="font-size:var(--text-sm);color:var(--text-muted);margin-bottom:var(--space-3)">
-                      Đơn #${datBanId} — Bàn ${item.banAnId || item.BanAnId || '?'} — ${formatPrice(total)}
+                      Đơn #${datBanId} — ${item.banSo || item.BanSo || `Bàn ${item.banAnId || item.BanAnId || '?'}`} — ${formatPrice(total)}
                     </div>
                     <div id="rating-stars" style="font-size:2rem;cursor:pointer;letter-spacing:4px;user-select:none">
                       <span data-star="1" style="color:var(--text-muted);transition:color 0.2s">☆</span>
@@ -1214,9 +1270,9 @@
                 btn.textContent = 'Đang gửi…';
                 try {
                     await DatBanApi.submitRating({
-                        datBanId: datBanId,
-                        soSao: selectedStar,
-                        noiDung: modal.querySelector('#rating-content').value.trim() || null,
+                        DatBanId: datBanId,
+                        SoSao: selectedStar,
+                        NoiDung: modal.querySelector('#rating-content').value.trim() || null,
                     });
                     modal.remove();
                     Toast.success('Cảm ơn bạn đã đánh giá!');

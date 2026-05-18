@@ -31,16 +31,16 @@ export default class DatBanComponent {
         ngayDat:        r.ngayDat ?? r.NgayDat ?? '',
         gioDenDuyKien:  r.gioDenDuyKien ?? r.GioDenDuyKien ?? r.ngayDat ?? '',
         banAnId:        r.banAnId ?? r.BanAnId ?? 0,
-        soBan:          r.banAn?.soBan ?? r.BanAn?.SoBan ?? `Bàn ${r.banAnId ?? r.BanAnId ?? '?'}`,
+        soBan:          r.banSo || r.BanSo || `Bàn ${r.banAnId ?? r.BanAnId ?? '?'}`,
         trangThai:      r.trangThai ?? r.TrangThai ?? 0,
         ghiChuGopBan:   r.ghiChuGopBan ?? r.GhiChuGopBan ?? '',
         chiTietDatMons: (r.chiTietDatMons ?? r.ChiTietDatMons ?? []).map(ct => ({
           id:       ct.id ?? ct.Id ?? 0,
           monAnId:  ct.monAnId ?? ct.MonAnId ?? 0,
           soLuong:  ct.soLuong ?? ct.SoLuong ?? 1,
-          gia:      ct.monAn?.gia ?? ct.MonAn?.Gia ?? 0,
-          tenMon:   ct.monAn?.tenMon ?? ct.MonAn?.TenMon ?? ct.monAn?.tenMonAn ?? '',
-          hinhAnh:  ct.monAn?.hinhAnh ?? ct.MonAn?.HinhAnh ?? '',
+          gia:      ct.gia ?? ct.Gia ?? 0,
+          tenMon:   ct.tenMon ?? ct.TenMon ?? '',
+          hinhAnh:  ct.hinhAnh ?? ct.HinhAnh ?? '',
         })),
         danhGia: Array.isArray(r.danhGias)
           ? (r.danhGias[0] ?? r.DanhGias?.[0] ?? null)
@@ -237,8 +237,8 @@ export default class DatBanComponent {
             id:       ct.id ?? ct.Id ?? 0,
             monAnId:  ct.monAnId ?? ct.MonAnId ?? 0,
             soLuong:  ct.soLuong ?? ct.SoLuong ?? 1,
-            gia:      ct.monAn?.gia ?? ct.MonAn?.Gia ?? 0,
-            tenMon:   ct.monAn?.tenMon ?? ct.MonAn?.TenMon ?? '',
+            gia:      ct.gia ?? ct.Gia ?? 0,
+            tenMon:   ct.tenMon ?? ct.TenMon ?? '',
           }));
           item.chiTietDatMons = chiTiet;
         }
@@ -486,7 +486,7 @@ export default class DatBanComponent {
       ? chiTiet.map(ct => `
           <div style="display:flex;justify-content:space-between;padding:var(--space-2) 0;border-bottom:1px solid var(--border-subtle)">
             <span style="color:var(--text-secondary)">${ct.tenMon} × ${ct.soLuong}</span>
-            <span style="color:var(--accent-primary)">${formatPrice(ct.soLuong * ct.gia)}</span>
+            <span style="font-family:var(--font-mono);font-weight:500;color:var(--accent-primary);font-variant-numeric:tabular-nums">${formatPrice(ct.soLuong * ct.gia)}</span>
           </div>`).join('')
       : '<p style="color:var(--text-muted);font-size:var(--text-sm)">Không có món ăn kèm</p>';
 
@@ -525,7 +525,7 @@ export default class DatBanComponent {
             ${chiTiet.length ? `
             <div style="display:flex;justify-content:space-between;align-items:center;padding-top:var(--space-3);border-top:2px solid var(--border-subtle)">
               <span style="font-weight:600;color:var(--text-primary)">Tổng cộng</span>
-              <span style="font-family:var(--font-display);font-size:var(--text-xl);color:var(--accent-primary)">${formatPrice(total)}</span>
+              <span style="font-family:var(--font-mono);font-size:var(--text-xl);color:var(--accent-primary);font-weight:500;font-variant-numeric:tabular-nums">${formatPrice(total)}</span>
             </div>` : ''}
           </div>
         </div>
@@ -575,7 +575,7 @@ export default class DatBanComponent {
                 </div>
                 <div style="flex:1;min-width:0">
                   <div style="font-weight:500;font-size:var(--text-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${tenMon}</div>
-                  <div style="font-size:var(--text-xs);color:var(--accent-primary);font-weight:600;margin-top:2px">${formatPrice(gia)}</div>
+                  <div style="font-family:var(--font-mono);font-weight:500;font-size:var(--text-sm);color:var(--accent-primary);margin-top:2px;font-variant-numeric:tabular-nums">${formatPrice(gia)}</div>
                 </div>
                 <div style="display:flex;align-items:center;gap:var(--space-2);flex-shrink:0">
                   <button class="db-adm-dec" data-id="${id}" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border-active);background:transparent;color:var(--accent-primary);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center">−</button>
@@ -590,7 +590,7 @@ export default class DatBanComponent {
           <div style="display:flex;align-items:center;justify-content:space-between">
             <div>
               <div style="font-size:var(--text-xs);color:var(--text-muted)">Tổng thêm</div>
-              <div id="db-adm-total" style="font-size:var(--text-xl);font-weight:700;color:var(--accent-primary)">0đ</div>
+              <div id="db-adm-total" style="font-family:var(--font-mono);font-size:var(--text-xl);font-weight:600;color:var(--accent-primary);font-variant-numeric:tabular-nums">0đ</div>
             </div>
             <div style="display:flex;gap:var(--space-3)">
               <button class="btn btn-ghost" id="db-adm-cancel">Hủy</button>
@@ -649,7 +649,7 @@ export default class DatBanComponent {
       btn.disabled = true; btn.textContent = 'Đang xử lý…';
 
       try {
-        await DatBanApi.datThemMon({ datBanId: item.id, cartItems: items });
+        await DatBanApi.datThemMon({ DatBanId: item.id, CartItems: items });
         Toast.success('Đã thêm món thành công!');
         closeModal();
         this._modalEl.innerHTML = '';

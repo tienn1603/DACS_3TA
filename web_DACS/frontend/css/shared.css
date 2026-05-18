@@ -346,11 +346,12 @@ img { max-width: 100%; display: block; }
 }
 
 .card__price {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 500;
   color: var(--accent-primary);
   letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Admin card variant */
@@ -694,6 +695,138 @@ table.data-table {
   padding-top: calc(var(--navbar-height) + var(--space-10));
   padding-bottom: var(--space-20);
   min-height: 100vh;
+}
+
+/* ════════════════════════════════════════════════════════════
+   NUMBER DISPLAY SYSTEM — Optimized for Readability
+   Principles: High contrast, tabular numerals, size hierarchy
+   ════════════════════════════════════════════════════════════ */
+
+/* ── Core stat number — Large display numbers ─────────────── */
+.stat-num {
+  font-family: var(--font-body);       /* DM Sans: clean, readable sans-serif */
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;  /* Consistent digit width */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  display: block;
+}
+
+/* Size variants */
+.stat-num--xl {
+  font-size: var(--text-3xl);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.stat-num--2xl {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.stat-num--lg {
+  font-size: var(--text-xl);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.stat-num--md {
+  font-size: var(--text-md);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* ── Color variants for numbers ───────────────────────────── */
+.stat-num--primary   { color: var(--accent-primary); }
+.stat-num--success   { color: var(--status-available); }
+.stat-num--warning   { color: var(--status-reserved); }
+.stat-num--danger    { color: var(--status-occupied); }
+.stat-num--gold      { color: #f59e0b; }
+.stat-num--white     { color: var(--text-primary); }
+.stat-num--muted     { color: var(--text-secondary); }
+
+/* ── Gradient variants (used sparingly, for emphasis) ───── */
+.stat-num--gradient-primary {
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-primary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-num--gradient-success {
+  background: linear-gradient(135deg, var(--status-available) 0%, #34d399 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-num--gradient-gold {
+  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Money / price display ────────────────────────────────── */
+.stat-price {
+  font-family: var(--font-mono);      /* DM Mono for aligned currency */
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  display: inline-block;
+}
+
+.stat-price--lg  { font-size: var(--text-xl);  font-weight: 500; }
+.stat-price--md  { font-size: var(--text-md);  font-weight: 400; }
+.stat-price--sm  { font-size: var(--text-sm);  font-weight: 400; }
+
+.stat-price--primary   { color: var(--accent-primary); }
+.stat-price--success   { color: var(--status-available); }
+.stat-price--warning   { color: var(--status-reserved); }
+.stat-price--gold      { color: #f59e0b; }
+.stat-price--white     { color: var(--text-primary); }
+
+/* ── Count-up animation wrapper ───────────────────────────── */
+.count-up {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.2s ease;
+}
+.count-up:hover { transform: scale(1.04); }
+
+/* ── Shimmer effect (subtle, for decorative static numbers) ─ */
+.stat-num-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--text-secondary) 0%,
+    var(--accent-primary) 50%,
+    var(--text-secondary) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-position: 100% 0;
+  animation: statShimmer 4s ease-in-out infinite;
+}
+
+@keyframes statShimmer {
+  0%   { background-position: 100% 0; }
+  50%  { background-position: 0% 0; }
+  100% { background-position: 100% 0; }
+}
+
+/* ── Animated count-up number ─────────────────────────────── */
+.stat-count {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* ── Animations ──────────────────────────────────────────── */
@@ -1058,7 +1191,9 @@ table.data-table {
 
 .db-pm-bill-item-price {
   color: #1a1a2e;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -1072,9 +1207,11 @@ table.data-table {
 }
 
 .db-pm-bill-total-amount {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: 600;
   color: #e74c3c;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── QR Section ──────────────────────────────────────────── */
@@ -1112,10 +1249,11 @@ table.data-table {
 }
 
 .db-pm-qr-amount {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: 600;
   color: #e74c3c;
+  font-variant-numeric: tabular-nums;
 }
 
 .db-pm-qr-bank {

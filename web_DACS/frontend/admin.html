@@ -212,16 +212,37 @@
       transition: all var(--transition-base);
     }
 
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 120px;
+      height: 120px;
+      border-radius: 0 var(--radius-lg) 0 100%;
+      opacity: 0.06;
+      pointer-events: none;
+      transition: opacity var(--transition-base);
+    }
+
+    .stat-card.blue::after  { background: var(--color-teal); }
+    .stat-card.green::after { background: var(--status-available); }
+    .stat-card.orange::after { background: var(--status-reserved); }
+    .stat-card.red::after   { background: var(--status-occupied); }
+
     .stat-card:hover {
       border-color: var(--border-active);
-      transform: translateY(-2px);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
     }
+
+    .stat-card:hover::after { opacity: 0.1; }
 
     .stat-card::before {
       content: '';
       position: absolute;
       top: 0; left: 0; right: 0;
       height: 3px;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     }
 
     .stat-card.blue::before   { background: linear-gradient(90deg, var(--color-teal), var(--color-wave)); }
@@ -229,9 +250,22 @@
     .stat-card.orange::before { background: linear-gradient(90deg, var(--status-reserved), #f39c12); }
     .stat-card.red::before    { background: linear-gradient(90deg, var(--status-occupied), #c0392b); }
 
-    .stat-card__icon { font-size: 1.8rem; margin-bottom: var(--space-3); }
-    .stat-card__num  { font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 600; color: var(--text-primary); line-height: 1; }
-    .stat-card__label { font-size: var(--text-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-top: var(--space-2); }
+    .stat-card__icon {
+      font-size: 1.8rem;
+      margin-bottom: var(--space-3);
+      display: block;
+    }
+
+    /* ── Revenue stat card (no top color bar) ───────── */
+    .stat-card.revenue::before {
+      background: linear-gradient(90deg, var(--status-available), #f5a623);
+      height: 3px;
+    }
+
+    .stat-card.revenue:hover {
+      border-color: rgba(46, 204, 138, 0.4);
+      box-shadow: 0 8px 32px rgba(46, 204, 138, 0.1);
+    }
 
     /* ── Table Management Grid ─────────────────────────── */
     .banan-grid {
@@ -315,6 +349,41 @@
     }
 
     .status-select:focus { border-color: var(--accent-primary); }
+
+    /* ── Chart Card Decorative Glow ──────────────────────── */
+    .chart-card-glow {
+      position: relative;
+    }
+    .chart-card-glow::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(42,171,184,0.3), transparent 50%, rgba(42,171,184,0.1));
+      z-index: -1;
+      opacity: 0;
+      transition: opacity var(--transition-base);
+    }
+    .chart-card-glow:hover::before { opacity: 1; }
+
+    /* Animated shimmer pulse on chart header */
+    .chart-header-glow {
+      position: relative;
+    }
+    .chart-header-glow::after {
+      content: '';
+      position: absolute;
+      top: -2px; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+      animation: shimmerLine 3s ease-in-out infinite;
+      border-radius: var(--radius-full);
+    }
+
+    @keyframes shimmerLine {
+      0%, 100% { opacity: 0.3; transform: scaleX(0.8); }
+      50% { opacity: 1; transform: scaleX(1); }
+    }
 
     /* ── Mobile sidebar toggle ─────────────────────────── */
     .sidebar-toggle {
@@ -625,9 +694,9 @@
       <!-- Charts row -->
       <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:var(--space-6);margin-bottom:var(--space-6)">
         <!-- Revenue Chart -->
-        <div class="card" style="padding:var(--space-6)">
+        <div class="card chart-card-glow" style="padding:var(--space-6)">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-5)">
-            <h3 style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600">
+            <h3 class="chart-header-glow" style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600">
               Doanh thu 7 ngày gần nhất
             </h3>
             <div style="display:flex;gap:var(--space-2)">
@@ -640,17 +709,17 @@
             <canvas id="revenue-chart" style="width:100%;height:100%"></canvas>
           </div>
           <div style="margin-top:var(--space-4);display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)">
-            <div style="text-align:center;padding:var(--space-4);background:var(--bg-surface);border-radius:var(--radius-md)">
-              <div id="dash-rev-today" style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:600;color:var(--accent-primary)">—</div>
-              <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:4px">Hôm nay</div>
+            <div style="text-align:center;padding:var(--space-4);background:var(--bg-surface);border-radius:var(--radius-md);border:1px solid var(--border-subtle);transition:all var(--transition-base)">
+              <div class="stat-price stat-price--lg stat-price--primary" id="dash-rev-today">—</div>
+              <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:4px;letter-spacing:0.08em;text-transform:uppercase">Hôm nay</div>
             </div>
-            <div style="text-align:center;padding:var(--space-4);background:var(--bg-surface);border-radius:var(--radius-md)">
-              <div id="dash-rev-month" style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:600;color:var(--status-available)">—</div>
-              <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:4px">Tháng này</div>
+            <div style="text-align:center;padding:var(--space-4);background:var(--bg-surface);border-radius:var(--radius-md);border:1px solid var(--border-subtle);transition:all var(--transition-base)">
+              <div class="stat-price stat-price--lg stat-price--success" id="dash-rev-month">—</div>
+              <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:4px;letter-spacing:0.08em;text-transform:uppercase">Tháng này</div>
             </div>
-            <div style="text-align:center;padding:var(--space-4);background:var(--bg-surface);border-radius:var(--radius-md)">
-              <div id="dash-rev-total" style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:600;color:var(--status-reserved)">—</div>
-              <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:4px">Tổng cộng</div>
+            <div style="text-align:center;padding:var(--space-4);background:var(--bg-surface);border-radius:var(--radius-md);border:1px solid var(--border-subtle);transition:all var(--transition-base)">
+              <div class="stat-price stat-price--lg stat-price--warning" id="dash-rev-total">—</div>
+              <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:4px;letter-spacing:0.08em;text-transform:uppercase">Tổng cộng</div>
             </div>
           </div>
         </div>
@@ -666,8 +735,8 @@
               <div style="position:relative;width:140px;height:140px;flex-shrink:0">
                 <canvas id="status-donut" width="140" height="140" style="width:140px;height:140px"></canvas>
                 <div id="donut-center" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none">
-                  <div id="donut-total" style="font-family:var(--font-display);font-size:var(--text-2xl);font-weight:700;color:var(--text-primary)">0</div>
-                  <div style="font-size:var(--text-xs);color:var(--text-muted)">đơn</div>
+                  <div id="donut-total" class="stat-num stat-num--2xl stat-num--white" style="line-height:1.1">0</div>
+                  <div style="font-size:var(--text-xs);color:var(--text-muted);letter-spacing:0.08em;text-transform:uppercase">đơn</div>
                 </div>
               </div>
               <div id="status-legend" style="flex:1;display:flex;flex-direction:column;gap:var(--space-2)"></div>
@@ -683,22 +752,22 @@
               <div style="display:flex;align-items:center;gap:var(--space-4)">
                 <div id="dash-stars" style="font-size:1.4rem;color:#f59e0b;letter-spacing:2px">★★★★★</div>
                 <div>
-                  <div id="dash-avg-rating" style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:600;color:var(--text-primary)">0.0</div>
+                  <div id="dash-avg-rating" class="stat-num stat-num--lg" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">0.0</div>
                   <div style="font-size:var(--text-xs);color:var(--text-muted)"><span id="dash-total-reviews">0</span> đánh giá</div>
                 </div>
               </div>
               <div style="height:1px;background:var(--border-subtle)"></div>
               <div style="display:flex;justify-content:space-between;align-items:center">
                 <span style="font-size:var(--text-sm);color:var(--text-muted)">Tổng món ăn</span>
-                <span id="dash-total-foods" style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600;color:var(--text-primary)">—</span>
+                <span id="dash-total-foods" class="stat-num stat-num--lg">—</span>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center">
                 <span style="font-size:var(--text-sm);color:var(--text-muted)">Đơn hoàn thành</span>
-                <span id="dash-completed" style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600;color:var(--status-available)">—</span>
+                <span id="dash-completed" class="stat-num stat-num--lg" style="background:linear-gradient(135deg,#2ecc8a,#27ae60);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">—</span>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center">
                 <span style="font-size:var(--text-sm);color:var(--text-muted)">Đơn hủy</span>
-                <span id="dash-cancelled" style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600;color:var(--status-occupied)">—</span>
+                <span id="dash-cancelled" class="stat-num stat-num--lg" style="background:linear-gradient(135deg,#e05c5c,#c0392b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">—</span>
               </div>
             </div>
           </div>
@@ -1010,12 +1079,15 @@ import api, { MonAnApi, BanAnApi, DatBanApi, DashboardApi, Toast, formatPrice, f
       return `
         <div>
           <div style="display:flex;align-items:center;gap:var(--space-2);margin-bottom:6px">
-            <span style="font-size:0.9rem">${medal}</span>
-            <span style="font-size:var(--text-sm);color:var(--text-primary);flex:1">${d.tenMonAn}</span>
-            <span style="font-size:var(--text-xs);color:var(--text-muted)">${d.soLanDat} đặt · ${formatPrice(d.doanhThu)}</span>
+            <span style="font-size:0.85rem;flex-shrink:0">${medal}</span>
+            <span style="font-size:var(--text-sm);color:var(--text-primary);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${d.tenMonAn}">${d.tenMonAn}</span>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex-shrink:0">
+              <span class="stat-price stat-price--sm stat-price--success">${formatPrice(d.doanhThu)}</span>
+              <span style="font-size:10px;color:var(--text-muted)">${d.soLanDat} đặt</span>
+            </div>
           </div>
           <div style="height:5px;background:var(--bg-surface);border-radius:var(--radius-full);overflow:hidden">
-            <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--color-teal),var(--accent-primary));border-radius:var(--radius-full);transition:width 0.6s ease"></div>
+            <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--color-teal),var(--accent-primary));border-radius:var(--radius-full);transition:width 0.8s ease;box-shadow:0 0 8px rgba(42,171,184,0.4)"></div>
           </div>
         </div>`;
     }).join('');
@@ -1059,7 +1131,7 @@ import api, { MonAnApi, BanAnApi, DatBanApi, DashboardApi, Toast, formatPrice, f
         <td style="font-weight:600;color:var(--text-primary)">${banSo}</td>
         <td style="font-size:var(--text-xs);color:var(--text-muted);white-space:nowrap">${formatDate(ngayDat)}</td>
         <td><span class="badge ${badge}">${label}</span></td>
-        <td style="font-family:var(--font-mono);color:var(--accent-primary)">${tongTien}</td>
+        <td><span class="stat-price stat-price--sm stat-price--primary">${tongTien}</span></td>
       </tr>`;
     }).join('');
   }
@@ -1087,38 +1159,41 @@ import api, { MonAnApi, BanAnApi, DatBanApi, DashboardApi, Toast, formatPrice, f
       document.getElementById('stat-cards').innerHTML = `
         <div class="stat-card blue">
           <div class="stat-card__icon">🪑</div>
-          <div class="stat-card__num">${tables.total ?? 0}</div>
+          <span class="stat-num stat-num--xl stat-num--white count-up" data-target="${tables.total ?? 0}">${tables.total ?? 0}</span>
           <div class="stat-card__label">Tổng số bàn</div>
           <div style="margin-top:var(--space-3);display:flex;gap:var(--space-4)">
-            <div><div style="font-size:var(--text-xs);color:var(--status-available)">✓ ${tables.available ?? 0} trống</div></div>
-            <div><div style="font-size:var(--text-xs);color:var(--status-occupied)">✕ ${(tables.occupied ?? 0) + (tables.reserved ?? 0)} đang dùng</div></div>
+            <div><div style="font-size:var(--text-xs);color:var(--status-available);font-weight:500">✓ ${tables.available ?? 0} trống</div></div>
+            <div><div style="font-size:var(--text-xs);color:var(--status-occupied);font-weight:500">✕ ${(tables.occupied ?? 0) + (tables.reserved ?? 0)} đang dùng</div></div>
           </div>
         </div>
         <div class="stat-card green">
           <div class="stat-card__icon">📅</div>
-          <div class="stat-card__num">${bookings.thisMonth ?? 0}</div>
+          <span class="stat-num stat-num--xl stat-num--success count-up" data-target="${bookings.thisMonth ?? 0}">${bookings.thisMonth ?? 0}</span>
           <div class="stat-card__label">Đơn tháng này</div>
           <div style="margin-top:var(--space-3)"><div style="font-size:var(--text-xs);color:var(--text-muted)">Hôm nay: ${bookings.today ?? 0} đơn</div></div>
         </div>
         <div class="stat-card orange">
           <div class="stat-card__icon">⏳</div>
-          <div class="stat-card__num">${bookings.pending ?? 0}</div>
+          <span class="stat-num stat-num--xl stat-num--warning count-up" data-target="${bookings.pending ?? 0}">${bookings.pending ?? 0}</span>
           <div class="stat-card__label">Chờ xác nhận</div>
           <div style="margin-top:var(--space-3)">
-            <div style="font-size:var(--text-xs);color:var(--status-reserved)">Đã xác nhận: ${bookings.confirmed ?? 0}</div>
+            <div style="font-size:var(--text-xs);color:var(--status-reserved);font-weight:500">Đã xác nhận: ${bookings.confirmed ?? 0}</div>
           </div>
         </div>
-        <div class="stat-card">
-          <div class="stat-card__icon" style="background:linear-gradient(135deg,#2ecc8a,#f5a623);-webkit-background-clip:text;-webkit-text-fill-color:transparent">💰</div>
-          <div class="stat-card__num" style="color:var(--status-available)">${formatPrice(revenue.today || 0)}</div>
+        <div class="stat-card revenue" style="position:relative;overflow:hidden">
+          <div class="stat-card__icon" style="font-size:1.8rem">💰</div>
+          <span class="stat-price stat-price--lg stat-price--success count-up" data-price="${revenue.today || 0}">${formatPrice(revenue.today || 0)}</span>
           <div class="stat-card__label">Doanh thu hôm nay</div>
-          <div style="margin-top:var(--space-3)"><div style="font-size:var(--text-xs);color:var(--text-muted)">Tổng: ${formatPrice(revenue.allTime || 0)}</div></div>
+          <div style="margin-top:var(--space-3)"><div style="font-size:var(--text-xs);color:var(--text-muted)">Tổng: <span class="stat-price stat-price--sm stat-price--white">${formatPrice(revenue.allTime || 0)}</span></div></div>
         </div>`;
 
+      // Run count-up animation on stat cards
+      runCountUp();
+
       // Revenue summary cards
-      document.getElementById('dash-rev-today').textContent = formatPrice(revenue.today || 0);
-      document.getElementById('dash-rev-month').textContent = formatPrice(revenue.thisMonth || 0);
-      document.getElementById('dash-rev-total').textContent = formatPrice(revenue.allTime || 0);
+      document.getElementById('dash-rev-today').innerHTML = `<span class="stat-price stat-price--lg stat-price--primary">${formatPrice(revenue.today || 0)}</span>`;
+      document.getElementById('dash-rev-month').innerHTML = `<span class="stat-price stat-price--lg stat-price--success">${formatPrice(revenue.thisMonth || 0)}</span>`;
+      document.getElementById('dash-rev-total').innerHTML = `<span class="stat-price stat-price--lg stat-price--warning">${formatPrice(revenue.allTime || 0)}</span>`;
 
       // Revenue chart
       const labels = (revenueData || []).map(d => d.label);
@@ -1132,12 +1207,12 @@ import api, { MonAnApi, BanAnApi, DatBanApi, DashboardApi, Toast, formatPrice, f
       }
 
       // Food & rating stats
-      document.getElementById('dash-avg-rating').textContent = food.avgRating || '0.0';
+      document.getElementById('dash-avg-rating').innerHTML = `<span class="stat-num stat-num--lg stat-num--gold">${food.avgRating || '0.0'}</span>`;
       document.getElementById('dash-total-reviews').textContent = food.totalReviews || 0;
       document.getElementById('dash-stars').textContent = '★'.repeat(Math.round(food.avgRating || 0)) + '☆'.repeat(5 - Math.round(food.avgRating || 0));
-      document.getElementById('dash-total-foods').textContent = food.total || 0;
-      document.getElementById('dash-completed').textContent = bookings.completed ?? 0;
-      document.getElementById('dash-cancelled').textContent = bookings.cancelled ?? 0;
+      document.getElementById('dash-total-foods').innerHTML = `<span class="stat-num stat-num--lg stat-num--white">${food.total || 0}</span>`;
+      document.getElementById('dash-completed').innerHTML = `<span class="stat-num stat-num--lg stat-num--success">${bookings.completed ?? 0}</span>`;
+      document.getElementById('dash-cancelled').innerHTML = `<span class="stat-num stat-num--lg stat-num--danger">${bookings.cancelled ?? 0}</span>`;
 
       // Top dishes
       renderTopDishes(topDishes || []);
@@ -1179,6 +1254,39 @@ import api, { MonAnApi, BanAnApi, DatBanApi, DashboardApi, Toast, formatPrice, f
       });
     }
   });
+
+  // ── Count-up animation ───────────────────────────────────
+  function runCountUp() {
+    document.querySelectorAll('.count-up').forEach(el => {
+      if (el.dataset.price) {
+        // Price: animate from 0 to target formatted as currency
+        const target = parseFloat(el.dataset.price) || 0;
+        if (target === 0) return;
+        const duration = 1100;
+        const start = performance.now();
+        function step(now) {
+          const elapsed = Math.min(now - start, duration);
+          const progress = 1 - Math.pow(1 - elapsed / duration, 3);
+          el.textContent = formatPrice(Math.round(target * progress));
+          if (elapsed < duration) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      } else if (el.dataset.target !== undefined) {
+        // Number: animate from 0 to integer target
+        const target = parseInt(el.dataset.target, 10);
+        if (isNaN(target) || target === 0) return;
+        const duration = 900;
+        const start = performance.now();
+        function step(now) {
+          const elapsed = Math.min(now - start, duration);
+          const progress = 1 - Math.pow(1 - elapsed / duration, 3);
+          el.textContent = Math.round(target * progress).toLocaleString('vi-VN');
+          if (elapsed < duration) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+    });
+  }
 
   // ── Init ─────────────────────────────────────────────
   loadDashboard();
