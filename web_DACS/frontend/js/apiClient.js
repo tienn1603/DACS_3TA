@@ -45,14 +45,11 @@ async function request(endpoint, {
   }
 
   // Backend N-Tier format: { status, message, data }
-  // Unwrap .data so callers get the raw payload
-  if (typeof data === 'object' && data !== null && 'data' in data && 'status' in data) {
-    data = data.data;
-  }
+  const isApiFail = typeof data === 'object' && data !== null && data.status === false;
 
-  if (!response.ok) {
+  if (!response.ok || isApiFail) {
     const message =
-      (typeof data === 'object' && (data?.title || data?.message || data?.error)) ||
+      (typeof data === 'object' && (data?.message || data?.title || data?.error)) ||
       (typeof data === 'string' && data) ||
       `HTTP ${response.status}`;
 
@@ -60,6 +57,11 @@ async function request(endpoint, {
     error.status = response.status;
     error.data   = data;
     throw error;
+  }
+
+  // Unwrap .data so callers get the raw payload
+  if (typeof data === 'object' && data !== null && 'data' in data && 'status' in data) {
+    data = data.data;
   }
 
   return data;

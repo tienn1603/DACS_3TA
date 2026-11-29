@@ -793,6 +793,8 @@
 
     <div class="toast-container"></div>
 
+  <!-- SignalR client (CDN) — phải đứng trước script type="module" -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
     <script type="module">
         import { Auth } from './js/services/authService.js';
         import api, { MonAnApi, BanAnApi, DatBanApi, Toast, formatPrice, formatDate, getImageUrl } from './js/apiClient.js';
@@ -1296,6 +1298,47 @@
         const now = new Date();
         now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
         document.getElementById('res-date').min = now.toISOString().slice(0, 16);
+
+        // ── SignalR Realtime ───────────────────────────────────
+        // Dùng CDN script @microsoft/signalr (nạp trước thẻ script type=module)
+        (async () => {
+            if (typeof signalR === 'undefined') return; // chưa load CDN
+            const BASE = 'http://localhost:5188';
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl(`${BASE}/hubs/table`)
+                .withAutomaticReconnect()
+                .build();
+
+            connection.on('TableStatusChanged', (payload) => {
+                // Cập nhật mảng tables local nếu có bàn trùng id
+                const idx = tables.findIndex(t => (t.id ?? t.Id) === payload.banAnId);
+                if (idx !== -1) {
+                    tables[idx].trangThai = payload.trangThai;
+                    tables[idx].TrangThai = payload.trangThai;
+                }
+
+                // Nếu người dùng đang chọn đúng bàn này → cảnh báo ngay
+                if (selectedTableId === payload.banAnId && payload.trangThai !== 0) {
+                    selectedTableId = null;
+                    Toast.error(`⚠️ ${payload.message || 'Bàn này vừa được đặt. Vui lòng chọn bàn khác!'}`);
+                }
+
+                // Vẽ lại sơ đồ bàn không cần fetch lại API
+                renderTableGrid();
+
+                // Cập nhật luôn bảng Lịch sử đặt bàn của khách (khi Admin xác nhận / thanh toán / hủy)
+                if (Auth.isLoggedIn()) {
+                    loadHistory();
+                }
+            });
+
+            try {
+                await connection.start();
+                console.log('[SignalR] Kết nối thành công →', connection.connectionId);
+            } catch (err) {
+                console.warn('[SignalR] Không thể kết nối:', err);
+            }
+        })();
     </script>
 </body>
 </html>

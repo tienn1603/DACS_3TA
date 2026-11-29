@@ -844,6 +844,9 @@
 
 <div class="toast-container"></div>
 
+<!-- SignalR client (CDN) — phải đứng trước script type="module" -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+
 <script type="module">
 import { Auth } from './js/services/authService.js';
 import api, { MonAnApi, BanAnApi, DatBanApi, DashboardApi, Toast, formatPrice, formatDate } from './js/apiClient.js';
@@ -1290,6 +1293,47 @@ import api, { MonAnApi, BanAnApi, DatBanApi, DashboardApi, Toast, formatPrice, f
 
   // ── Init ─────────────────────────────────────────────
   loadDashboard();
+
+  // ── SignalR Realtime (Admin) ───────────────────────────────────
+  (async () => {
+    if (typeof signalR === 'undefined') return;
+    const BASE = 'http://localhost:5188';
+    const connection = new signalR.HubConnectionBuilder()
+      .withUrl(`${BASE}/hubs/table`)
+      .withAutomaticReconnect()
+      .build();
+
+    connection.on('TableStatusChanged', (payload) => {
+      // Reload dashboard nếu đang xem Dashboard
+      const activePanel = document.querySelector('.admin-panel.active')?.id;
+
+      if (activePanel === 'panel-dashboard') {
+        loadDashboard();
+      }
+      if (activePanel === 'panel-banan') {
+        getBanAnComp().reload();
+      }
+      if (activePanel === 'panel-datban') {
+        getDatBanComp().reload();
+      }
+
+      // Thông báo toast nhỏ ở góc
+      const statusLabel = {
+        0: 'Trống',
+        1: 'Đang dùng',
+        2: 'Đã đặt',
+        '-1': 'Đã hủy'
+      }[String(payload.trangThai)] ?? `TrangThai=${payload.trangThai}`;
+      Toast.info(`📊 Cập nhật realtime: Bàn #${payload.banAnId} → ${statusLabel}`);
+    });
+
+    try {
+      await connection.start();
+      console.log('[SignalR Admin] Kết nối thành công →', connection.connectionId);
+    } catch (err) {
+      console.warn('[SignalR Admin] Không thể kết nối:', err);
+    }
+  })();
 </script>
 
 <!-- Print Invoice Template (hidden, only visible on print) -->

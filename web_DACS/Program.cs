@@ -6,6 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
 using web_DACS.Data;
+using web_DACS.Hubs;
 using web_DACS.Models;
 using web_DACS.Repositories.Implementations;
 using web_DACS.Repositories.Interfaces;
@@ -65,6 +66,7 @@ builder.Services.AddScoped<IDatBanService, DatBanService>();
 builder.Services.AddScoped<IBanAnService, BanAnService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddControllers();
+builder.Services.AddSignalR();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -100,9 +102,10 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
     {
-        policy.AllowAnyOrigin()
+        policy.SetIsOriginAllowed(_ => true)   // cho phép Live Server (127.0.0.1:5501) và localhost:5188
               .AllowAnyMethod()
-              .AllowAnyHeader();
+              .AllowAnyHeader()
+              .AllowCredentials();              // bắt buộc cho SignalR negotiate
     });
 });
 
@@ -140,5 +143,6 @@ await DbInitializer.SeedRolesAndAdminAsync(app.Services);
 
 app.MapGet("/", () => Results.Redirect("/swagger/index.html"));
 app.MapControllers();
+app.MapHub<TableHub>("/hubs/table");   // SignalR endpoint
 
 app.Run();

@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.SignalR;
+using web_DACS.Hubs;
 using web_DACS.Models;
 using web_DACS.Repositories.Interfaces;
 using web_DACS.Services.Interfaces;
@@ -8,11 +10,13 @@ namespace web_DACS.Services.Implementations
     {
         private readonly IBanAnRepository _banAnRepo;
         private readonly IDatBanRepository _datBanRepo;
+        private readonly IHubContext<TableHub> _hub;
 
-        public BanAnService(IBanAnRepository banAnRepo, IDatBanRepository datBanRepo)
+        public BanAnService(IBanAnRepository banAnRepo, IDatBanRepository datBanRepo, IHubContext<TableHub> hub)
         {
             _banAnRepo = banAnRepo;
             _datBanRepo = datBanRepo;
+            _hub = hub;
         }
 
         public async Task<ApiResponse> GetAllAsync()
@@ -114,6 +118,16 @@ namespace web_DACS.Services.Implementations
             item.TrangThai = item.TrangThai == 0 ? 1 : 0;
             _banAnRepo.Update(item);
             await _banAnRepo.SaveChangesAsync();
+
+            // ── Realtime: thông báo admin toggle trạng thái bàn ──
+            await _hub.Clients.All.SendAsync("TableStatusChanged", new
+            {
+                banAnId = item.Id,
+                trangThai = item.TrangThai,
+                message = item.TrangThai == 0 ? "Bàn đã được mở." : "Bàn tạm đóng.",
+                bookingId = (int?)null
+            });
+
             return ApiResponse.Ok("Cập nhật trạng thái thành công.", new { currentStatus = item.TrangThai });
         }
     }

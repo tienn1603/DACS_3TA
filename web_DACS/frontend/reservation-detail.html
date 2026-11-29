@@ -681,8 +681,12 @@
 
   <div class="toast-container"></div>
 
+  <!-- SignalR client (CDN) — phải đứng trước script type="module" -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+
   <script type="module">
     import ReservationDetailComponent from './components/ReservationDetailComponent.js';
+    import { Toast } from './js/apiClient.js';
 
     // ── Auth guard ─────────────────────────────────────────
     import { Auth } from './js/services/authService.js';
@@ -702,6 +706,29 @@
     `;
     const comp = new ReservationDetailComponent('#page-root');
     comp.init();
+
+    // ── SignalR Realtime (Chi tiết đơn đặt bàn) ────────────────
+    (async () => {
+      if (typeof signalR === 'undefined') return;
+      const connection = new signalR.HubConnectionBuilder()
+        .withUrl('http://localhost:5188/hubs/table')
+        .withAutomaticReconnect()
+        .build();
+
+      connection.on('TableStatusChanged', (payload) => {
+        if (payload.bookingId && payload.bookingId === comp.id) {
+          Toast.info(payload.message || 'Trạng thái đơn đặt bàn vừa được cập nhật!');
+          comp.init();
+        }
+      });
+
+      try {
+        await connection.start();
+        console.log('[SignalR Detail] Kết nối thành công →', connection.connectionId);
+      } catch (err) {
+        console.warn('[SignalR Detail] Không thể kết nối:', err);
+      }
+    })();
   </script>
 </body>
 </html>

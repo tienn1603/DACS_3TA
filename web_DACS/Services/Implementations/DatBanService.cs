@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.SignalR;
+using web_DACS.Hubs;
 using web_DACS.Models;
 using web_DACS.Repositories.Interfaces;
 using web_DACS.Services.Interfaces;
@@ -10,17 +12,20 @@ namespace web_DACS.Services.Implementations
         private readonly IMonAnRepository _monAnRepo;
         private readonly IBanAnRepository _banAnRepo;
         private readonly IDanhGiaRepository _danhGiaRepo;
+        private readonly IHubContext<TableHub> _hub;
 
         public DatBanService(
             IDatBanRepository datBanRepo,
             IMonAnRepository monAnRepo,
             IBanAnRepository banAnRepo,
-            IDanhGiaRepository danhGiaRepo)
+            IDanhGiaRepository danhGiaRepo,
+            IHubContext<TableHub> hub)
         {
             _datBanRepo = datBanRepo;
             _monAnRepo = monAnRepo;
             _banAnRepo = banAnRepo;
             _danhGiaRepo = danhGiaRepo;
+            _hub = hub;
         }
 
         public async Task<ApiResponse> GetByIdAsync(int datBanId)
@@ -79,6 +84,16 @@ namespace web_DACS.Services.Implementations
             {
                 // Gọi Repo để xử lý Transaction
                 await _datBanRepo.CreateWithDetailsAsync(datBan, cartItems);
+
+                // ── Realtime: thông báo bàn vừa được đặt (TrangThai = 2) ──
+                await _hub.Clients.All.SendAsync("TableStatusChanged", new
+                {
+                    banAnId = banAnId,
+                    trangThai = 2,          // Đã đặt
+                    message = "Bàn này vừa được đặt bởi khách khác.",
+                    bookingId = datBan.Id
+                });
+
                 return ApiResponse.Ok("Đặt bàn thành công! Bàn của bạn đã được giữ chỗ.", new { bookingId = datBan.Id });
             }
             catch (InvalidOperationException ex)
@@ -97,6 +112,20 @@ namespace web_DACS.Services.Implementations
         {
             var success = await _datBanRepo.ConfirmPaymentAsync(datBanId);
             if (!success) return ApiResponse.Fail("Không tìm thấy đơn đặt bàn.");
+
+            // Lấy thông tin banAnId để push realtime
+            var donDat = await _datBanRepo.GetByIdAsync(datBanId);
+            if (donDat != null)
+            {
+                await _hub.Clients.All.SendAsync("TableStatusChanged", new
+                {
+                    banAnId = donDat.BanAnId,
+                    trangThai = 0,          // Trống (đã thanh toán, giải phóng bàn)
+                    message = "Bàn đã được giải phóng.",
+                    bookingId = datBanId
+                });
+            }
+
             return ApiResponse.Ok("Đã thanh toán và giải phóng bàn!");
         }
 
@@ -105,9 +134,24 @@ namespace web_DACS.Services.Implementations
             if (string.IsNullOrEmpty(userId))
                 return ApiResponse.Fail("UserId không hợp lệ.");
 
+            // Lấy banAnId trước khi hủy để push realtime
+            var donDat = await _datBanRepo.GetByIdAsync(datBanId);
+
             var success = await _datBanRepo.CancelPendingBookingAsync(datBanId, userId);
             if (!success)
                 return ApiResponse.Fail("Không thể hủy đơn. Chỉ đơn Pending của chính bạn mới được hủy.");
+
+            if (donDat != null)
+            {
+                await _hub.Clients.All.SendAsync("TableStatusChanged", new
+                {
+                    banAnId = donDat.BanAnId,
+                    trangThai = 0,          // Trống (hủy → giải phóng bàn)
+                    message = "Bàn đã được giải phóng do hủy đơn.",
+                    bookingId = datBanId
+                });
+            }
+
             return ApiResponse.Ok("Hủy đơn thành công, bàn đã được cập nhật Available.");
         }
 
@@ -140,6 +184,20 @@ namespace web_DACS.Services.Implementations
         {
             var success = await _datBanRepo.ConfirmBookingAsync(datBanId);
             if (!success) return ApiResponse.Fail("Không tìm thấy đơn chờ xác nhận.");
+
+            // Lấy thông tin banAnId để push realtime
+            var donDat = await _datBanRepo.GetByIdAsync(datBanId);
+            if (donDat != null)
+            {
+                await _hub.Clients.All.SendAsync("TableStatusChanged", new
+                {
+                    banAnId = donDat.BanAnId,
+                    trangThai = 1,          // Đang dùng (đã xác nhận)
+                    message = "Bàn đã được xác nhận và đang sử dụng.",
+                    bookingId = datBanId
+                });
+            }
+
             return ApiResponse.Ok("Đã xác nhận đặt bàn, bàn được chuyển sang trạng thái sử dụng.");
         }
 
@@ -182,9 +240,24 @@ namespace web_DACS.Services.Implementations
 
         public async Task<ApiResponse> CancelByAdminAsync(int datBanId)
         {
+            // Lấy banAnId trước khi hủy để push realtime
+            var donDat = await _datBanRepo.GetByIdAsync(datBanId);
+
             var success = await _datBanRepo.CancelPendingBookingByAdminAsync(datBanId);
             if (!success)
                 return ApiResponse.Fail("Không thể hủy đơn này. Chỉ đơn đang chờ/xác nhận mới có thể hủy.");
+
+            if (donDat != null)
+            {
+                await _hub.Clients.All.SendAsync("TableStatusChanged", new
+                {
+                    banAnId = donDat.BanAnId,
+                    trangThai = 0,          // Trống
+                    message = "Bàn đã được giải phóng do admin hủy đơn.",
+                    bookingId = datBanId
+                });
+            }
+
             return ApiResponse.Ok("Đã hủy đơn thành công, bàn đã được giải phóng.");
         }
 
