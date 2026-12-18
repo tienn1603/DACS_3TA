@@ -3,1342 +3,417 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3TA — Đặt bàn & Thực đơn</title>
+  <title>3TA Seafood — Nhà hàng Hải sản Tươi sống &amp; Đặt bàn Trực tuyến</title>
   <link rel="stylesheet" href="css/shared.css" />
   <style>
-    /* ── Hero ─────────────────────────────────────────── */
+    /* ── Hero (Giữ nguyên bố cục gốc + Tông màu sáng ấm TableOn/TableNow) ── */
     .hero {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
-      padding: var(--space-20) var(--space-8) var(--space-16);
+      min-height: 92vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+      padding: calc(var(--navbar-height) + var(--space-16)) var(--space-8) var(--space-16);
     }
-
+    .hero__photo {
+      position: absolute; inset: 0; z-index: 0;
+      background-size: cover; background-position: center;
+      opacity: 0.22; transform: scale(1.04);
+      filter: saturate(1.1) contrast(1.05);
+    }
     .hero__bg {
-      position: absolute;
-      inset: 0;
+      position: absolute; inset: 0; z-index: 0;
       background:
-        radial-gradient(ellipse 100% 70% at 50% 100%, rgba(14,77,110,0.6) 0%, transparent 65%),
-        radial-gradient(ellipse 50% 50% at 80% 20%, rgba(26,122,138,0.2) 0%, transparent 55%),
-        radial-gradient(ellipse 30% 40% at 10% 70%, rgba(42,171,184,0.1) 0%, transparent 50%);
-      z-index: 0;
+        linear-gradient(180deg, rgba(255,252,250,0.82) 0%, rgba(255,248,245,0.74) 45%, var(--bg-primary) 100%),
+        radial-gradient(ellipse 90% 65% at 50% 90%, rgba(255,61,0,0.12) 0%, transparent 65%);
     }
-
-    /* Animated grid lines */
-    .hero__grid {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(42,171,184,0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(42,171,184,0.04) 1px, transparent 1px);
-      background-size: 60px 60px;
-      z-index: 0;
-      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 80%);
-    }
-
     .hero__content {
-      position: relative;
-      z-index: 1;
-      text-align: center;
-      max-width: 760px;
+      position: relative; z-index: 1; text-align: center; max-width: 800px;
     }
-
     .hero__eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-2);
-      font-size: var(--text-xs);
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      color: var(--accent-primary);
-      border: 1px solid var(--border-active);
-      border-radius: var(--radius-full);
-      padding: var(--space-2) var(--space-5);
-      margin-bottom: var(--space-6);
-      background: rgba(42,171,184,0.06);
-      animation: slideUp 0.6s ease both;
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      font-size: var(--text-xs); letter-spacing: 0.24em; text-transform: uppercase;
+      color: var(--accent-primary); border: 1px solid var(--border-active);
+      border-radius: var(--radius-full); padding: var(--space-2) var(--space-5);
+      margin-bottom: var(--space-6); background: rgba(255,61,0,0.08);
+      font-weight: 600;
     }
-
     .hero__title {
       font-family: var(--font-display);
-      font-size: clamp(3.5rem, 8vw, 6.5rem);
-      font-weight: 300;
-      line-height: 1.05;
-      color: var(--text-primary);
-      letter-spacing: -0.02em;
+      font-size: clamp(3.2rem, 7.5vw, 6rem);
+      font-weight: 500; line-height: 1.06; color: var(--text-primary);
       margin-bottom: var(--space-6);
-      animation: slideUp 0.7s ease 0.1s both;
     }
-
-    .hero__title em {
-      font-style: italic;
-      color: var(--accent-primary);
-    }
-
+    .hero__title em { font-style: italic; color: var(--accent-primary); }
     .hero__subtitle {
-      font-size: var(--text-lg);
-      color: var(--text-muted);
-      line-height: 1.7;
-      max-width: 520px;
-      margin: 0 auto var(--space-10);
-      animation: slideUp 0.7s ease 0.2s both;
+      font-size: var(--text-md); color: var(--text-secondary);
+      max-width: 600px; margin: 0 auto var(--space-10); line-height: 1.75;
     }
+    .hero__ctas { display: flex; gap: var(--space-4); justify-content: center; flex-wrap: wrap; }
 
-    .hero__ctas {
-      display: flex;
-      gap: var(--space-4);
-      justify-content: center;
-      flex-wrap: wrap;
-      animation: slideUp 0.7s ease 0.3s both;
-    }
-
-    .hero__scroll {
-      position: absolute;
-      bottom: var(--space-8);
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--space-2);
-      color: var(--text-muted);
-      font-size: var(--text-xs);
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      animation: bounce 2s ease infinite;
-      z-index: 1;
-    }
-
-    @keyframes bounce {
-      0%,100% { transform: translateX(-50%) translateY(0); }
-      50%      { transform: translateX(-50%) translateY(6px); }
-    }
-
-    /* ── Stats bar ──────────────────────────────────────── */
+    /* ── Stats Bar ────────────────────────────────────── */
     .stats-bar {
-      background: rgba(13,34,64,0.8);
-      backdrop-filter: blur(12px);
       border-top: 1px solid var(--border-subtle);
       border-bottom: 1px solid var(--border-subtle);
+      background: #ffffff;
       padding: var(--space-8) 0;
-      position: relative;
-      overflow: hidden;
     }
-
-    .stats-bar::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
-    }
-
-    .stats-bar::after {
-      content: '';
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(42,171,184,0.3), transparent);
-    }
-
     .stats-bar__inner {
-      display: flex;
-      justify-content: center;
-      gap: var(--space-16);
-      flex-wrap: wrap;
-      position: relative;
-      z-index: 1;
+      max-width: var(--container-max); margin: 0 auto; padding: 0 var(--space-8);
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-6); text-align: center;
     }
-
-    .stat-item {
-      text-align: center;
-      padding: 0 var(--space-4);
-      position: relative;
-    }
-
-    .stat-item:not(:last-child)::after {
-      content: '';
-      position: absolute;
-      right: calc(var(--space-16) / -2 + 0px);
-      top: 50%;
-      transform: translateY(-50%);
-      width: 1px;
-      height: 40px;
-      background: var(--border-subtle);
-    }
-
     .stat-item__num {
-      font-family: var(--font-body);
-      font-size: var(--text-3xl);
-      font-weight: 600;
-      line-height: 1;
-      color: var(--accent-primary);
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      display: block;
-      margin-bottom: var(--space-1);
-      transition: transform 0.2s ease;
+      font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 600; line-height: 1;
     }
-
-    .stat-item__num:hover { transform: scale(1.04); }
-
     .stat-item__label {
-      font-size: var(--text-xs);
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-top: var(--space-1);
+      font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.14em;
+      color: var(--text-muted); margin-top: var(--space-2);
     }
 
-    /* ── Section ────────────────────────────────────────── */
-    .section {
-      padding: var(--space-20) 0;
+    /* ── Sections ─────────────────────────────────────── */
+    .section { padding: var(--space-20) 0; }
+    .wave-divider {
+      width: 48px; height: 3px; border-radius: 2px;
+      background: linear-gradient(90deg, var(--color-teal), var(--color-wave));
+      margin-bottom: var(--space-3);
+    }
+    .section-title {
+      font-family: var(--font-display); font-size: clamp(2.1rem, 4vw, 3rem);
+      font-weight: 500; line-height: 1.15; color: var(--text-primary);
+    }
+    .section-title em { font-style: italic; color: var(--accent-primary); }
+    .section-subtitle { color: var(--text-muted); font-size: var(--text-sm); margin-top: var(--space-2); }
+
+    /* ── Story Split ──────────────────────────────────── */
+    .story-grid {
+      display: grid; grid-template-columns: 1.05fr 1fr; gap: var(--space-12); align-items: center;
+    }
+    .story-media {
+      position: relative; border-radius: var(--radius-xl); overflow: hidden;
+      border: 1px solid var(--border-active); box-shadow: var(--shadow-lg);
+      aspect-ratio: 4 / 3;
+    }
+    .story-media img { width: 100%; height: 100%; object-fit: cover; }
+    .story-badge {
+      position: absolute; bottom: 18px; left: 18px;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
+      border: 1px solid var(--border-active); border-radius: var(--radius-lg);
+      padding: 12px 18px; box-shadow: var(--shadow-md);
+    }
+    .pillars {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); margin-top: var(--space-8);
+    }
+    .pillar-card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg); padding: var(--space-5);
+      box-shadow: var(--shadow-sm);
+    }
+    .pillar-card h4 { color: var(--accent-primary); font-size: var(--text-base); margin-bottom: 4px; }
+    .pillar-card p { font-size: var(--text-sm); color: var(--text-muted); line-height: 1.55; }
+
+    /* ── Spaces ───────────────────────────────────────── */
+    .space-card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl); overflow: hidden; transition: transform 0.25s ease, border-color 0.25s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .space-card:hover { transform: translateY(-4px); border-color: var(--border-active); }
+    .space-card__img { height: 220px; width: 100%; object-fit: cover; }
+    .space-card__body { padding: var(--space-6); }
+    .space-card__tag {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em;
+      color: var(--accent-primary); margin-bottom: 6px; display: block; font-weight: 600;
     }
 
-    /* ── Reservation Section ────────────────────────────── */
-    .reservation-section {
-      background:
-        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(14,77,110,0.25) 0%, transparent 70%);
+    /* ── Booking Mode Banner ──────────────────────────── */
+    .cta-banner {
+      background: linear-gradient(135deg, #fff5f2, #ffeae3);
+      border: 1px solid var(--border-active); border-radius: var(--radius-xl);
+      padding: var(--space-12); display: flex; align-items: center; justify-content: space-between;
+      gap: var(--space-8); flex-wrap: wrap;
     }
 
-    .reservation-layout {
-      display: grid;
-      grid-template-columns: 1fr 1.4fr;
-      gap: var(--space-12);
-      align-items: start;
+    /* ── Reviews ──────────────────────────────────────── */
+    .review-card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl); padding: var(--space-6);
+      display: flex; flex-direction: column; gap: var(--space-4);
+      box-shadow: var(--shadow-sm);
     }
 
-    .reservation-info__title {
-      font-family: var(--font-display);
-      font-size: var(--text-3xl);
-      font-weight: 300;
-      line-height: 1.2;
-      margin-bottom: var(--space-4);
-    }
-
-    .reservation-info__title em { font-style: italic; color: var(--accent-primary); }
-
-    .reservation-info__desc {
-      color: var(--text-muted);
-      font-size: var(--text-sm);
-      line-height: 1.8;
-      margin-bottom: var(--space-8);
-    }
-
-    .feature-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-    }
-
-    .feature-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-3);
-      font-size: var(--text-sm);
-      color: var(--text-secondary);
-    }
-
-    .feature-list li::before {
-      content: '✦';
-      color: var(--accent-primary);
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    /* Reservation form card */
-    .reservation-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-xl);
-      padding: var(--space-8);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .reservation-card__title {
-      font-family: var(--font-display);
-      font-size: var(--text-xl);
-      margin-bottom: var(--space-6);
-      padding-bottom: var(--space-4);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    /* Table grid for selection */
-    .table-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-      gap: var(--space-3);
-      margin-bottom: var(--space-5);
-    }
-
-    .table-slot {
-      aspect-ratio: 1;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      font-size: var(--text-xs);
-      cursor: pointer;
-      transition: all var(--transition-base);
-      background: var(--bg-surface);
-      color: var(--text-muted);
-    }
-
-    .table-slot__num { font-family: var(--font-display); font-size: var(--text-md); font-weight: 600; color: var(--text-primary); }
-
-    .table-slot:hover:not(.occupied) {
-      border-color: var(--accent-primary);
-      background: var(--accent-glow);
-      color: var(--accent-primary);
-    }
-
-    .table-slot.selected {
-      border-color: var(--accent-primary);
-      background: rgba(42,171,184,0.15);
-      color: var(--accent-primary);
-      box-shadow: 0 0 0 2px var(--accent-primary);
-    }
-
-    .table-slot.occupied {
-      opacity: 0.4;
-      cursor: not-allowed;
-      border-color: transparent;
-    }
-
-    .table-slot.occupied .table-slot__num { color: var(--text-muted); }
-
-    .table-legend {
-      display: flex;
-      gap: var(--space-5);
-      margin-bottom: var(--space-5);
-      font-size: var(--text-xs);
-      color: var(--text-muted);
-    }
-
-    .table-legend__item {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-    }
-
-    .legend-dot {
-      width: 10px; height: 10px;
-      border-radius: var(--radius-sm);
-    }
-
-    /* ── Cart Sidebar ────────────────────────────────────── */
-    .cart-fab {
-      position: fixed;
-      bottom: var(--space-8);
-      right: var(--space-8);
-      z-index: 50;
-      width: 60px; height: 60px;
-      border-radius: var(--radius-full);
-      background: linear-gradient(135deg, var(--color-teal), var(--color-wave));
-      border: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 24px rgba(42,171,184,0.45);
-      transition: transform var(--transition-base);
-      color: var(--color-deep);
-    }
-
-    .cart-fab:hover { transform: scale(1.08); }
-
-    .cart-fab__badge {
-      position: absolute;
-      top: -4px; right: -4px;
-      width: 22px; height: 22px;
-      background: var(--status-occupied);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: white;
-      display: none;
-    }
-
-    .cart-drawer {
-      position: fixed;
-      top: 0; right: 0; bottom: 0;
-      width: 380px;
-      background: var(--bg-card);
-      border-left: 1px solid var(--border-subtle);
-      z-index: 60;
-      transform: translateX(100%);
-      transition: transform var(--transition-slow);
-      display: flex;
-      flex-direction: column;
-      box-shadow: -20px 0 60px rgba(0,0,0,0.4);
-    }
-
-    .cart-drawer.open { transform: translateX(0); }
-
-    .cart-drawer__overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.5);
-      z-index: 59;
-      display: none;
-      backdrop-filter: blur(4px);
-    }
-
-    .cart-drawer__overlay.show { display: block; }
-
-    .cart-drawer__header {
-      padding: var(--space-6) var(--space-6) var(--space-5);
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .cart-drawer__title {
-      font-family: var(--font-display);
-      font-size: var(--text-xl);
-    }
-
-    .cart-drawer__body {
-      flex: 1;
-      overflow-y: auto;
-      padding: var(--space-5) var(--space-6);
-    }
-
-    .cart-item {
-      display: flex;
-      align-items: center;
-      gap: var(--space-4);
-      padding: var(--space-4) 0;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .cart-item:last-child { border-bottom: none; }
-
-    .cart-item__img {
-      width: 56px; height: 56px;
-      border-radius: var(--radius-md);
-      object-fit: cover;
-      background: var(--bg-surface);
-      flex-shrink: 0;
-    }
-
-    .cart-item__info { flex: 1; min-width: 0; }
-    .cart-item__name { font-size: var(--text-sm); font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cart-item__price { font-size: var(--text-xs); color: var(--accent-primary); margin-top: 2px; }
-
-    .cart-qty {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      flex-shrink: 0;
-    }
-
-    .cart-qty__btn {
-      width: 26px; height: 26px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-      transition: all var(--transition-fast);
-    }
-
-    .cart-qty__btn:hover {
-      border-color: var(--accent-primary);
-      color: var(--accent-primary);
-    }
-
-    .cart-qty__num { font-size: var(--text-sm); min-width: 20px; text-align: center; }
-
-    .cart-drawer__footer {
-      padding: var(--space-5) var(--space-6);
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    .cart-total {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: var(--space-4);
-    }
-
-    .cart-total__label { font-size: var(--text-sm); color: var(--text-muted); }
-    .cart-total__amount { font-family: var(--font-mono); font-size: var(--text-md); color: var(--accent-primary); font-weight: 500; font-variant-numeric: tabular-nums; }
-
-    /* ── Navbar user info ───────────────────────────────── */
-    .user-chip {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      padding: var(--space-2) var(--space-4);
-      border-radius: var(--radius-full);
-      border: 1px solid var(--border-subtle);
-      font-size: var(--text-sm);
-      color: var(--text-secondary);
-      background: var(--bg-surface);
-    }
-
-    .user-chip__avatar {
-      width: 24px; height: 24px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--color-teal), var(--color-wave));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--color-deep);
-    }
-
-    @media (max-width: 768px) {
-      .reservation-layout { grid-template-columns: 1fr; }
-      .hero__title { font-size: 3rem; }
-      .stats-bar__inner { gap: var(--space-8); }
-      .cart-drawer { width: 100%; }
+    @media (max-width: 900px) {
+      .story-grid { grid-template-columns: 1fr; }
+      .stats-bar__inner { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
 <body>
+  <div id="site-navbar"></div>
 
-    <!-- Navbar -->
-    <nav class="navbar">
-        <div class="navbar__brand">
-            <span style="font-size:1.4rem">🌊</span>
-            3<span class="accent">T</span>A
-        </div>
-        <ul class="navbar__nav">
-            <li><a href="#menu" class="active">Thực đơn</a></li>
-            <li><a href="#reservation">Đặt bàn</a></li>
-            <li><a href="#history" id="nav-history" style="display:none">Lịch sử</a></li>
-        </ul>
-        <div class="navbar__actions" id="navbar-actions">
-            <!-- injected by JS -->
-        </div>
-    </nav>
-
-    <!-- Hero -->
-    <section class="hero">
-        <div class="hero__bg"></div>
-        <div class="hero__grid"></div>
-
-        <div class="hero__content">
-            <div class="hero__eyebrow">
-                <span>🌊</span> Nhà hàng ven biển · Hồ Chí Minh
-            </div>
-            <h1 class="hero__title">
-                Hương vị<br /><em>đại dương</em>
-            </h1>
-            <p class="hero__subtitle">
-                Thưởng thức những món hải sản tươi ngon nhất, được chế biến tinh tế
-                bởi những đầu bếp hàng đầu ngay bên bờ biển.
-            </p>
-            <div class="hero__ctas">
-                <a href="#menu" class="btn btn-primary btn-lg">Xem thực đơn</a>
-                <a href="#reservation" class="btn btn-secondary btn-lg">Đặt bàn ngay</a>
-            </div>
-        </div>
-
-        <div class="hero__scroll">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 5v14M5 12l7 7 7-7" />
-            </svg>
-            Cuộn xuống
-        </div>
-    </section>
-
-    <!-- Stats -->
-    <div class="stats-bar">
-        <div class="stats-bar__inner">
-            <div class="stat-item">
-                <span class="stat-item__num" style="color:var(--accent-primary)">50+</span>
-                <div class="stat-item__label">Món ăn đặc sắc</div>
-            </div>
-            <div class="stat-item">
-                <span class="stat-item__num" id="stat-tables">—</span>
-                <div class="stat-item__label">Bàn ăn</div>
-            </div>
-            <div class="stat-item">
-                <span class="stat-item__num" style="color:var(--text-secondary)">10+</span>
-                <div class="stat-item__label">Năm kinh nghiệm</div>
-            </div>
-            <div class="stat-item">
-                <span class="stat-item__num" style="color:#f59e0b" id="stat-rating">4.9★</span>
-                <div class="stat-item__label">Đánh giá khách hàng</div>
-            </div>
-        </div>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero__photo" id="hero-photo"></div>
+    <div class="hero__bg"></div>
+    <div class="hero__content">
+      <div class="hero__eyebrow">🌊 Nhà hàng Hải sản Tươi sống · TP. Hồ Chí Minh</div>
+      <h1 class="hero__title">Tinh hoa ẩm thực<br /><em>từ đại dương</em></h1>
+      <p class="hero__subtitle">
+        Tại <strong>3TA Seafood</strong>, từng mẻ tôm hùm, cua biển, bào ngư và ghẹ xanh được tuyển chọn trực tiếp mỗi sáng sớm từ vùng biển Phan Thiết – Nha Trang, chế biến nóng tại bếp mở để giữ trọn vị ngọt nguyên bản.
+      </p>
+      <div class="hero__ctas">
+        <a href="menu.html" class="btn btn-primary btn-lg">🍽️ Khám phá Thực đơn</a>
+        <a href="dat-ban.html" class="btn btn-secondary btn-lg">📅 Đặt bàn giữ chỗ ngay</a>
+      </div>
     </div>
+  </section>
 
-    <!-- Menu Section -->
-    <section class="section" id="menu">
-        <div class="container">
-            <div class="section-header">
-                <div>
-                    <div class="wave-divider"></div>
-                    <h2 class="section-title">Thực <em>đơn</em></h2>
-                    <p class="section-subtitle">Chọn món yêu thích & thêm vào giỏ hàng</p>
-                </div>
-            </div>
-            <div id="menu-root"></div>
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stats-bar__inner">
+      <div>
+        <div class="stat-item__num" style="color:var(--accent-primary)" id="stat-dishes">33</div>
+        <div class="stat-item__label">Món đặc sản &amp; Đồ uống</div>
+      </div>
+      <div>
+        <div class="stat-item__num" id="stat-tables">10</div>
+        <div class="stat-item__label">Bàn phục vụ Realtime</div>
+      </div>
+      <div>
+        <div class="stat-item__num" style="color:var(--color-foam)">100%</div>
+        <div class="stat-item__label">Hải sản tươi trong ngày</div>
+      </div>
+      <div>
+        <div class="stat-item__num" style="color:#f59e0b">4.9★</div>
+        <div class="stat-item__label">Thực khách hài lòng</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Brand Story -->
+  <section class="section">
+    <div class="container">
+      <div class="story-grid">
+        <div class="story-media">
+          <img id="story-img" alt="Không gian nhà hàng 3TA" />
+          <div class="story-badge">
+            <div style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:600;color:var(--accent-primary)">Từ biển khơi đến bàn tiệc</div>
+            <div style="font-size:var(--text-xs);color:var(--text-muted)">Hải sản bơi sống tại hồ · Chế biến theo yêu cầu</div>
+          </div>
         </div>
-    </section>
-
-    <!-- Reservation Section -->
-    <section class="section reservation-section" id="reservation">
-        <div class="container">
-            <div class="reservation-layout">
-                <!-- Info -->
-                <div>
-                    <div class="wave-divider"></div>
-                    <h2 class="reservation-info__title">
-                        Đặt <em>bàn</em><br />trực tuyến
-                    </h2>
-                    <p class="reservation-info__desc">
-                        Chọn bàn yêu thích, thêm món ăn và đặt chỗ ngay — nhanh chóng, dễ dàng,
-                        không cần gọi điện.
-                    </p>
-                    <ul class="feature-list">
-                        <li>Chọn bàn theo sơ đồ thực tế của nhà hàng</li>
-                        <li>Đặt trước món ăn để tiết kiệm thời gian chờ</li>
-                        <li>Xác nhận tức thì qua hệ thống</li>
-                        <li>Hủy hoặc thay đổi dễ dàng trong mục lịch sử</li>
-                    </ul>
-                </div>
-
-                <!-- Form Card -->
-                <div class="reservation-card">
-                    <h3 class="reservation-card__title">🍽️ Đặt bàn của bạn</h3>
-
-                    <div class="form-group">
-                        <label class="form-label">Họ tên khách hàng <span style="color:var(--status-occupied)">*</span></label>
-                        <input class="form-input" type="text" id="res-name" placeholder="Nhập họ tên của bạn" />
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Số điện thoại <span style="color:var(--status-occupied)">*</span></label>
-                        <input class="form-input" type="tel" id="res-phone" placeholder="0xxx xxx xxx" />
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Chọn ngày & giờ <span style="color:var(--status-occupied)">*</span></label>
-                        <input class="form-input" type="datetime-local" id="res-date" />
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Chọn bàn <span style="color:var(--status-occupied)">*</span></label>
-                        <div class="table-legend">
-                            <div class="table-legend__item">
-                                <div class="legend-dot" style="background:var(--bg-surface);border:1px solid var(--border-subtle)"></div>
-                                Trống
-                            </div>
-                            <div class="table-legend__item">
-                                <div class="legend-dot" style="background:rgba(42,171,184,0.15);border:1px solid var(--accent-primary)"></div>
-                                Đã chọn
-                            </div>
-                            <div class="table-legend__item">
-                                <div class="legend-dot" style="background:rgba(224,92,92,0.15);border:1px solid var(--status-occupied)"></div>
-                                Đã đặt / Đang dùng
-                            </div>
-                        </div>
-                        <div class="table-grid" id="table-grid">
-                            <div class="loading-state" style="grid-column:1/-1;padding:var(--space-8)">
-                                <div class="spinner"></div>
-                            </div>
-                        </div>
-                    </div>
-
-
-                    <!-- Selected dishes summary -->
-                    <div id="dishes-summary" style="display:none">
-                        <div class="form-group" style="margin-bottom:0">
-                            <label class="form-label">Món đã chọn</label>
-                            <div id="dishes-list" style="display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-2)"></div>
-                        </div>
-                        <div class="divider"></div>
-                    </div>
-
-                    <button class="btn btn-primary" style="width:100%;justify-content:center" id="btn-reserve">
-                        Xác nhận đặt bàn
-                    </button>
-                    <p style="text-align:center;font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-3)">
-                        Bạn cần <a href="login.html">đăng nhập</a> để đặt bàn
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="section" id="location" style="background: rgba(13,34,64,0.3); border-top: 1px solid var(--border-subtle);">
-        <div class="container">
-            <div style="display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: stretch;">
-
-                <div style="flex: 1; min-width: 320px;">
-                    <div class="reservation-card" style="height: 100%; border-left: 4px solid var(--accent-primary);">
-                        <div class="wave-divider"></div>
-                        <h2 class="reservation-info__title" style="font-size: var(--text-2xl);">Vị Trí <em>Nhà Hàng</em></h2>
-
-                        <div style="margin-top: var(--space-6);">
-                            <p style="color: var(--accent-primary); font-weight: 600; margin-bottom: 4px;">📍 Địa chỉ:</p>
-                            <p style="color: var(--text-muted); font-size: var(--text-sm);">
-                                Hutech khu E, Khu Công nghệ cao, P. Hiệp Phú, TP. Thủ Đức, TP. HCM
-                            </p>
-                        </div>
-
-                        <div style="margin-top: var(--space-4);">
-                            <p style="color: var(--accent-primary); font-weight: 600; margin-bottom: 4px;">📞 Hotline liên hệ:</p>
-                            <p style="color: var(--text-muted); font-size: var(--text-sm);">2380600695 - 2380602234 - 2380602547</p>
-                        </div>
-
-                        <div style="margin-top: var(--space-4); margin-bottom: var(--space-8);">
-                            <p style="color: var(--accent-primary); font-weight: 600; margin-bottom: 4px;">⏰ Giờ mở cửa:</p>
-                            <p style="color: var(--text-muted); font-size: var(--text-sm);">Thứ 2 - Thứ 7: 07:30 AM - 09:30 PM</p>
-                        </div>
-
-                        <a href="https://www.google.com/maps/dir/?api=1&destination=HUTECH+Đại+học+Công+nghệ+TP.HCM+Thu+Duc+Campus"
-                           target="_blank"
-                           class="btn btn-secondary"
-                           style="width: 100%; justify-content: center; text-decoration: none; display: flex; align-items: center; gap: 8px;">
-                            <span>📍</span> XEM TRONG MAPS
-                        </a>
-                    </div>
-                </div>
-
-                <div style="flex: 1.5; min-width: 320px;">
-                    <div style="height: 450px; border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--border-subtle); box-shadow: var(--shadow-lg);">
-                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3918.520119332307!2d106.7915668758385!3d10.847986957868512!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x317527317e6103df%3A0xc6cf10bb7d719327!2zSFVURU洒落ggLSDEkOG6oWkgaOG7jWMgQ8O0bmcgbmdo4buHIFRQLkhDTSAoVGh1IER1YyBDYW1wdXMp!5e0!3m2!1svi!2s!4v1714144500000!5m2!1svi!2s"
-                                width="100%" height="100%" style="border:0; filter: invert(90%) hue-rotate(180deg) brightness(95%);"
-                                allowfullscreen="" loading="lazy">
-                        </iframe>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="section" id="history" style="display:none">
         <div>
-            <div class="wave-divider"></div>
-            <h2 class="section-title">Lịch sử <em>đặt bàn</em></h2>
-        </div>
-        </div>
-        <div class="table-wrapper">
-            <table class="data-table" id="history-table">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Ngày đặt</th>
-                        <th>Bàn số</th>
-                        <th>Trạng thái</th>
-                        <th>Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody id="history-tbody">
-                    <tr><td colspan="5" class="loading-state"><div class="spinner"></div></td></tr>
-                </tbody>
-            </table>
-        </div>
-        </div>
-    </section>
-
-    <!-- Cart FAB -->
-    <button class="cart-fab" id="cart-fab" title="Giỏ món ăn">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <path d="M16 10a4 4 0 01-8 0" />
-        </svg>
-        <span class="cart-fab__badge" id="cart-count">0</span>
-    </button>
-
-    <!-- Cart Drawer Overlay -->
-    <div class="cart-drawer__overlay" id="cart-overlay"></div>
-
-    <!-- Cart Drawer -->
-    <div class="cart-drawer" id="cart-drawer">
-        <div class="cart-drawer__header">
-            <h3 class="cart-drawer__title">Giỏ món ăn</h3>
-            <button class="modal__close" id="cart-close">✕</button>
-        </div>
-        <div class="cart-drawer__body" id="cart-body">
-            <div class="empty-state">
-                <div class="empty-state__icon">🛒</div>
-                <p>Chưa có món nào</p>
-                <p style="font-size:var(--text-xs)">Chọn món từ thực đơn bên trên</p>
+          <div class="wave-divider"></div>
+          <h2 class="section-title">Câu chuyện của <em>3TA Seafood</em></h2>
+          <p style="color:var(--text-secondary);margin-top:var(--space-4)">
+            Lấy cảm hứng từ những bữa tiệc hải sản ven biển miền Trung, <strong>3TA</strong> mang không gian đại dương thanh lịch vào lòng TP. Thủ Đức. Chúng tôi kết hợp công thức chế biến đậm chất Việt như <em>sốt me chua cay, nướng mỡ hành đậu phộng, hấp nước dừa xiêm</em> cùng trải nghiệm đặt bàn trực tuyến thông minh.
+          </p>
+          <div class="pillars">
+            <div class="pillar-card">
+              <h4>🦞 Tươi sống tại hồ</h4>
+              <p>Nguyên liệu nhập mới mỗi ngày, khách có thể đặt trước món để bếp chuẩn bị đúng giờ đến.</p>
             </div>
-        </div>
-        <div class="cart-drawer__footer">
-            <div class="cart-total">
-                <span class="cart-total__label">Tổng cộng</span>
-                <span class="cart-total__amount" id="cart-total">0 ₫</span>
+            <div class="pillar-card">
+              <h4>⚡ Đặt bàn Realtime</h4>
+              <p>Sơ đồ bàn cập nhật tức thì theo thời gian thực, hỗ trợ đặt giữ chỗ nhanh hoặc đặt kèm món.</p>
             </div>
-            <button class="btn btn-primary" style="width:100%;justify-content:center" id="btn-to-reserve">
-                Đặt bàn với món này ↓
-            </button>
+            <div class="pillar-card">
+              <h4>🤖 Gợi ý món bằng AI</h4>
+              <p>Hệ thống AI phân lớp khẩu vị &amp; Trợ lý Chatbot gợi ý món hợp gu và đồ uống đi kèm chuẩn xác.</p>
+            </div>
+            <div class="pillar-card">
+              <h4>🥂 Phục vụ tận tâm</h4>
+              <p>Phù hợp cả bữa tối cặp đôi, sum họp gia đình cuối tuần lẫn tiệc liên hoan nhóm bạn.</p>
+            </div>
+          </div>
         </div>
+      </div>
     </div>
+  </section>
 
-    <div class="toast-container"></div>
+  <!-- Signature Dishes Preview -->
+  <section class="section" style="background:#f1f3f6;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle)">
+    <div class="container">
+      <div class="flex items-center justify-between" style="flex-wrap:wrap;gap:var(--space-4);margin-bottom:var(--space-8)">
+        <div>
+          <div class="wave-divider"></div>
+          <h2 class="section-title">Món ngon <em>trứ danh</em></h2>
+          <p class="section-subtitle">Những hương vị làm nên tên tuổi của nhà hàng hải sản 3TA</p>
+        </div>
+        <a href="menu.html" class="btn btn-secondary">Xem toàn bộ thực đơn →</a>
+      </div>
+      <div class="grid-4" id="featured-dishes"></div>
+    </div>
+  </section>
 
-  <!-- SignalR client (CDN) — phải đứng trước script type="module" -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
-    <script type="module">
-        import { Auth } from './js/services/authService.js';
-        import api, { MonAnApi, BanAnApi, DatBanApi, Toast, formatPrice, formatDate, getImageUrl } from './js/apiClient.js';
-        import MonAnComponent from './components/MonAnComponent.js';
+  <!-- Dining Spaces -->
+  <section class="section">
+    <div class="container">
+      <div style="margin-bottom:var(--space-8)">
+        <div class="wave-divider"></div>
+        <h2 class="section-title">Không gian <em>thưởng thức</em></h2>
+        <p class="section-subtitle">Đa dạng khu vực chỗ ngồi từ 2 đến 10 khách cho mọi dịp gặp gỡ</p>
+      </div>
+      <div class="grid-3">
+        <div class="space-card">
+          <img class="space-card__img" id="space-img-1" alt="Sảnh Đại Dương" />
+          <div class="space-card__body">
+            <span class="space-card__tag">Bàn 2 – 4 khách</span>
+            <h3 style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:600;margin-bottom:6px">Góc Hẹn Hò &amp; Bạn Bè</h3>
+            <p style="font-size:var(--text-sm);color:var(--text-muted)">Không gian ấm cúng với ánh sáng dịu nhẹ, lý tưởng cho bữa tối thân mật hoặc gặp gỡ đối tác.</p>
+          </div>
+        </div>
+        <div class="space-card">
+          <img class="space-card__img" id="space-img-2" alt="Khu Bàn Gia Đình" />
+          <div class="space-card__body">
+            <span class="space-card__tag">Bàn 4 – 6 khách</span>
+            <h3 style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:600;margin-bottom:6px">Khu Sum Họp Gia Đình</h3>
+            <p style="font-size:var(--text-sm);color:var(--text-muted)">Bàn rộng rãi thuận tiện thưởng thức lẩu hải sản nghi ngút khói và các đĩa hải sản nướng lớn.</p>
+          </div>
+        </div>
+        <div class="space-card">
+          <img class="space-card__img" id="space-img-3" alt="Khu Tiệc Nhóm" />
+          <div class="space-card__body">
+            <span class="space-card__tag">Bàn 8 – 10 khách</span>
+            <h3 style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:600;margin-bottom:6px">Bàn Tiệc Liên Hoan &amp; VIP</h3>
+            <p style="font-size:var(--text-sm);color:var(--text-muted)">Phù hợp nhóm đông người, sinh nhật và tiệc liên hoan với thực đơn phong phú 33 món ăn &amp; đồ uống.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        // ── State ──────────────────────────────────────────────
-        const cart = new Map(); // monAnId → { item, qty }
-        let selectedTableId = null;
-        let tables = [];
+  <!-- Flexible Booking CTA -->
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="cta-banner">
+        <div style="max-width:600px">
+          <div class="wave-divider"></div>
+          <h2 class="section-title">Đặt bàn linh hoạt theo <em>cách của bạn</em></h2>
+          <p style="color:var(--text-secondary);margin-top:var(--space-3);font-size:var(--text-sm)">
+            Bạn có thể <strong>chỉ đặt giữ chỗ trước</strong> (đến quán chọn món sau), hoặc <strong>chọn sẵn món ăn từ Thực đơn</strong> để bếp chuẩn bị ngay khi bạn tới.
+          </p>
+        </div>
+        <div style="display:flex;gap:var(--space-3);flex-wrap:wrap">
+          <a href="dat-ban.html?mode=seat-only" class="btn btn-primary btn-lg">🪑 Đặt giữ chỗ nhanh</a>
+          <a href="menu.html" class="btn btn-secondary btn-lg">🦞 Chọn món trước</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        // ── Navbar ─────────────────────────────────────────────
-        function renderNavbar() {
-            const el = document.getElementById('navbar-actions');
-            if (Auth.isLoggedIn()) {
-                const initial = Auth.getUsername().charAt(0).toUpperCase();
-                el.innerHTML = `
-              <div class="user-chip">
-                <div class="user-chip__avatar">${initial}</div>
-                ${Auth.getUsername()}
-              </div>
-              ${Auth.isAdmin() ? `<a href="admin.html" class="btn btn-ghost btn-sm">Admin ↗</a>` : ''}
-              <button class="btn btn-ghost btn-sm" id="btn-logout">Đăng xuất</button>
-            `;
-                document.getElementById('nav-history').style.display = '';
-                document.getElementById('history').style.display = '';
-                loadHistory();
-                document.getElementById('btn-logout').addEventListener('click', () => {
-                    Auth.clear();
-                    window.location.reload();
-                });
-            } else {
-                el.innerHTML = `<a href="login.html" class="btn btn-primary btn-sm">Đăng nhập</a>`;
-            }
-        }
+  <!-- Customer Reviews & Location -->
+  <section class="section" id="location" style="background:#f1f3f6;border-top:1px solid var(--border-subtle)">
+    <div class="container">
+      <div class="grid-3" style="margin-bottom:var(--space-16)">
+        <div class="review-card">
+          <div style="color:#f59e0b">★★★★★</div>
+          <p style="font-size:var(--text-sm);color:var(--text-secondary)">“Tôm hùm nướng phô mai và cua rang me cực kỳ chắc thịt. Đặt bàn kèm món trước trên web nên vừa tới là có đồ ăn nóng hổi ngay!”</p>
+          <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:auto">— Minh Anh · Thực khách tại TP. Thủ Đức</div>
+        </div>
+        <div class="review-card">
+          <div style="color:#f59e0b">★★★★★</div>
+          <p style="font-size:var(--text-sm);color:var(--text-secondary)">“Thích nhất tính năng xem bàn trống realtime và trợ lý AI gợi ý món ăn kèm đồ uống rất hợp gu cho nhóm đi liên hoan.”</p>
+          <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:auto">— Hoàng Nam · Nhóm bạn cuối tuần</div>
+        </div>
+        <div class="review-card">
+          <div style="color:#f59e0b">★★★★★</div>
+          <p style="font-size:var(--text-sm);color:var(--text-secondary)">“Không gian sang trọng, lẩu hải sản thập cẩm đầy đặn, tráng miệng bánh flan và panna cotta rất vừa miệng cho cả gia đình.”</p>
+          <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:auto">— Gia đình chị Thảo · Quận 9</div>
+        </div>
+      </div>
 
-        // ── Menu ──────────────────────────────────────────────
-        const menuComp = new MonAnComponent('#menu-root', { admin: false });
-        await menuComp.init();
+      <div style="display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:stretch">
+        <div style="flex:1;min-width:300px;background:var(--bg-card);border:1px solid var(--border-subtle);border-left:4px solid var(--accent-primary);border-radius:var(--radius-xl);padding:var(--space-8);box-shadow:var(--shadow-sm)">
+          <div class="wave-divider"></div>
+          <h2 class="section-title" style="font-size:var(--text-2xl)">Vị trí <em>Nhà hàng</em></h2>
+          <div style="margin-top:var(--space-6)">
+            <p style="color:var(--accent-primary);font-weight:600;margin-bottom:4px">📍 Địa chỉ:</p>
+            <p style="color:var(--text-muted);font-size:var(--text-sm)">HUTECH Khu E, Khu Công Nghệ Cao, P. Hiệp Phú, TP. Thủ Đức, TP.HCM</p>
+          </div>
+          <div style="margin-top:var(--space-4)">
+            <p style="color:var(--accent-primary);font-weight:600;margin-bottom:4px">📞 Hotline đặt tiệc:</p>
+            <p style="color:var(--text-muted);font-size:var(--text-sm)">2380600695 - 2380602234 - 2380602547</p>
+          </div>
+          <div style="margin-top:var(--space-4);margin-bottom:var(--space-8)">
+            <p style="color:var(--accent-primary);font-weight:600;margin-bottom:4px">⏰ Giờ mở cửa:</p>
+            <p style="color:var(--text-muted);font-size:var(--text-sm)">Thứ 2 – Chủ nhật: 09:00 – 22:30</p>
+          </div>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=HUTECH+Thu+Duc+Campus" target="_blank" class="btn btn-secondary" style="width:100%;justify-content:center">
+            📍 Chỉ đường trên Google Maps
+          </a>
+        </div>
+        <div style="flex:1.5;min-width:300px;height:380px;border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--border-subtle);box-shadow:var(--shadow-sm)">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3918.520119332307!2d106.7915668758385!3d10.847986957868512!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x317527317e6103df%3A0xc6cf10bb7d719327!2zSFVURUNIIC0gxJDhuqFpIGjhu41jIEPDtG5nIG5naOG7hyBUUC5IQ00gKFRodSBUdWMgQ2FtcHVzKQ!5e0!3m2!1svi!2s!4v1714144500000!5m2!1svi!2s"
+                  width="100%" height="100%" style="border:0" allowfullscreen="" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        // Listen for order events from MonAnComponent
-        document.getElementById('menu-root').addEventListener('mon-an:order', (e) => {
-            addToCart(e.detail.item);
-        });
+  <div id="site-footer"></div>
 
-        // ── Cart ──────────────────────────────────────────────
-        function addToCart(item) {
-            if (cart.has(item.id)) {
-                cart.get(item.id).qty++;
-            } else {
-                cart.set(item.id, { item, qty: 1 });
-            }
-            updateCartUI();
-            openCart();
-        }
+  <script type="module">
+    import { MonAnApi, BanAnApi, Toast, formatPrice, getImageUrl } from './js/apiClient.js';
+    import { Cart } from './js/services/cartService.js';
+    import { initSiteShell, getImageSourceNote } from './js/services/siteShell.js';
 
-        function updateCartUI() {
-            const total = [...cart.values()].reduce((s, { item, qty }) => s + item.gia * qty, 0);
-            const count = [...cart.values()].reduce((s, { qty }) => s + qty, 0);
+    initSiteShell({ activePage: 'home' });
 
-            const badge = document.getElementById('cart-count');
-            badge.textContent = count;
-            badge.style.display = count > 0 ? 'flex' : 'none';
+    document.getElementById('hero-photo').style.backgroundImage = `url('${getImageUrl('restaurant.jpg')}')`;
+    document.getElementById('story-img').src = getImageUrl('restaurant.jpg');
+    document.getElementById('space-img-1').src = getImageUrl('ban4cho.jpg');
+    document.getElementById('space-img-2').src = getImageUrl('ban6cho.jpg');
+    document.getElementById('space-img-3').src = getImageUrl('restaurant.jpg');
 
-            document.getElementById('cart-total').textContent = formatPrice(total);
+    try {
+      const [dishes, tables] = await Promise.all([
+        MonAnApi.getAll().catch(() => []),
+        BanAnApi.getAll().catch(() => []),
+      ]);
+      if (dishes.length) document.getElementById('stat-dishes').textContent = `${dishes.length}`;
+      if (tables.length) document.getElementById('stat-tables').textContent = `${tables.length}`;
 
-            const body = document.getElementById('cart-body');
-            if (cart.size === 0) {
-                body.innerHTML = `
-              <div class="empty-state">
-                <div class="empty-state__icon">🛒</div>
-                <p>Chưa có món nào</p>
-              </div>`;
-                return;
-            }
+      const featuredWrap = document.getElementById('featured-dishes');
+      const signatureIds = [1, 4, 2, 6];
+      const picks = signatureIds
+        .map(id => dishes.find(d => (d.id ?? d.Id) === id))
+        .filter(Boolean);
+      const list = picks.length >= 4 ? picks : dishes.slice(0, 4);
 
-            body.innerHTML = [...cart.values()].map(({ item, qty }) => `
-            <div class="cart-item" data-id="${item.id}">
-              <div class="cart-item__img" style="background:var(--bg-surface);border-radius:var(--radius-md);overflow:hidden">
-                ${item.hinhAnh
-                    ? `<img src="${getImageUrl(item.hinhAnh)}" style="width:100%;height:100%;object-fit:cover" />`
-                    : `<div style="width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:1.5rem">🍜</div>`
-                }
-              </div>
-              <div class="cart-item__info">
-                <div class="cart-item__name">${item.tenMonAn}</div>
-                <div class="cart-item__price">${formatPrice(item.gia)}</div>
-              </div>
-              <div class="cart-qty">
-                <button class="cart-qty__btn" data-action="dec" data-id="${item.id}">−</button>
-                <span class="cart-qty__num">${qty}</span>
-                <button class="cart-qty__btn" data-action="inc" data-id="${item.id}">+</button>
-              </div>
+      featuredWrap.innerHTML = list.map(d => {
+        const id = d.id ?? d.Id;
+        const ten = d.tenMon ?? d.TenMon ?? '';
+        const moTa = d.moTa ?? d.MoTa ?? '';
+        const gia = d.gia ?? d.Gia ?? 0;
+        const anh = d.hinhAnh ?? d.HinhAnh ?? '';
+        const note = getImageSourceNote(anh);
+        return `
+          <div class="card card--user">
+            <div style="position:relative">
+              <img class="card__image" src="${getImageUrl(anh)}" alt="${ten}" loading="lazy" />
+              <span style="position:absolute;bottom:6px;right:8px;font-size:10px;color:#ffffff;background:rgba(15,23,42,0.68);padding:2px 7px;border-radius:999px">${note}</span>
             </div>
-          `).join('');
-
-            body.querySelectorAll('[data-action]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const id = parseInt(btn.dataset.id);
-                    const act = btn.dataset.action;
-                    const entry = cart.get(id);
-                    if (!entry) return;
-                    if (act === 'inc') entry.qty++;
-                    else if (act === 'dec') {
-                        entry.qty--;
-                        if (entry.qty <= 0) cart.delete(id);
-                    }
-                    updateCartUI();
-                });
-            });
-
-            // Update dishes summary in reservation form
-            updateDishesSummary();
-        }
-
-        function updateDishesSummary() {
-            const summary = document.getElementById('dishes-summary');
-            const list = document.getElementById('dishes-list');
-            if (cart.size === 0) { summary.style.display = 'none'; return; }
-
-            summary.style.display = '';
-            list.innerHTML = [...cart.values()].map(({ item, qty }) => `
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:var(--text-sm);color:var(--text-secondary)">
-              <span>${item.tenMonAn} × ${qty}</span>
-              <span style="font-family:var(--font-mono);font-weight:500;color:var(--accent-primary);font-variant-numeric:tabular-nums">${formatPrice(item.gia * qty)}</span>
+            <div class="card__body">
+              <h3 class="card__title">${ten}</h3>
+              <p class="card__desc">${moTa}</p>
             </div>
-          `).join('');
-        }
-
-        // Cart drawer toggle
-        const drawer = document.getElementById('cart-drawer');
-        const overlay = document.getElementById('cart-overlay');
-        const openCart = () => { drawer.classList.add('open'); overlay.classList.add('show'); };
-        const closeCart = () => { drawer.classList.remove('open'); overlay.classList.remove('show'); };
-
-        document.getElementById('cart-fab').addEventListener('click', openCart);
-        document.getElementById('cart-close').addEventListener('click', closeCart);
-        overlay.addEventListener('click', closeCart);
-
-        document.getElementById('btn-to-reserve').addEventListener('click', () => {
-            closeCart();
-            document.getElementById('reservation').scrollIntoView({ behavior: 'smooth' });
-        });
-
-        // ── Tables ────────────────────────────────────────────
-        async function loadTables() {
-            try {
-                tables = await BanAnApi.getAll();
-                const target = tables.length;
-                const el = document.getElementById('stat-tables');
-                el.textContent = '0';
-                el.classList.add('stat-item__num');
-                // Count-up animation
-                const duration = 700;
-                const start = performance.now();
-                function step(now) {
-                    const elapsed = Math.min(now - start, duration);
-                    const progress = 1 - Math.pow(1 - elapsed / duration, 3);
-                    el.textContent = Math.round(target * progress);
-                    if (elapsed < duration) requestAnimationFrame(step);
-                }
-                requestAnimationFrame(step);
-                renderTableGrid();
-            } catch (err) {
-                document.getElementById('table-grid').innerHTML =
-                    `<p style="color:var(--text-muted);font-size:var(--text-sm);grid-column:1/-1">Không thể tải danh sách bàn</p>`;
-            }
-        }
-
-        function renderTableGrid() {
-            const grid = document.getElementById('table-grid');
-
-            // Chuẩn hóa kiểm tra trạng thái: 1 hoặc 'Occupied' là Đang dùng, 2 hoặc 'Reserved' là Đã đặt
-            const occupiedValues = [1, 2, 'occupied', 'reserved', 'Occupied', 'Reserved'];
-
-            grid.innerHTML = tables.map(t => {
-                // Nếu trạng thái nằm trong danh sách occupiedValues thì là bàn bận
-                const isOccupied = occupiedValues.includes(t.trangThai);
-                const isSelected = t.id === selectedTableId;
-
-                return `
-          <div class="table-slot ${isOccupied ? 'occupied' : ''} ${isSelected ? 'selected' : ''}"
-               data-id="${t.id}"
-               data-occupied="${isOccupied}"
-               title="${isOccupied ? 'Bàn này hiện không trống' : `${t.soChoNgoi} chỗ ngồi`}">
-            <span class="table-slot__num">${t.soBan}</span>
-            <span style="font-size:10px">${t.soChoNgoi}👤</span>
-            ${isOccupied ? '<div class="lock-icon">🔒</div>' : ''}
+            <div class="card__footer">
+              <span class="card__price">${formatPrice(gia)}</span>
+              <button class="btn btn-primary btn-sm" type="button" data-add="${id}">+ Chọn món</button>
+            </div>
           </div>
         `;
-            }).join('');
+      }).join('');
 
-            // Chỉ gán sự kiện click cho những bàn KHÔNG bị occupied
-            grid.querySelectorAll('.table-slot').forEach(slot => {
-                if (slot.dataset.occupied === 'false') {
-                    slot.addEventListener('click', () => {
-                        selectedTableId = parseInt(slot.dataset.id);
-                        renderTableGrid();
-                    });
-                }
-            });
-        }
-
-        // ── Reservation Submit ────────────────────────────────
-        document.getElementById('btn-reserve').addEventListener('click', async () => {
-            if (!Auth.isLoggedIn()) {
-                Toast.info('Vui lòng đăng nhập để đặt bàn');
-                setTimeout(() => window.location.href = 'login.html', 1200);
-                return;
-            }
-
-
-            const tenKhachHang = document.getElementById('res-name').value.trim();
-            const soDienThoai = document.getElementById('res-phone').value.trim();
-            const ngayDat = document.getElementById('res-date').value;
-            if (!tenKhachHang) { Toast.error('Vui lòng nhập họ tên'); return; }
-            if (!soDienThoai) { Toast.error('Vui lòng nhập số điện thoại'); return; }
-            if (!ngayDat) { Toast.error('Vui lòng chọn ngày & giờ'); return; }
-            if (!selectedTableId) { Toast.error('Vui lòng chọn bàn'); return; }
-
-            const cartItems = [...cart.values()].map(({ item, qty }) => ({
-                Id: item.id,
-                Qty: qty,
-            }));
-
-            const btn = document.getElementById('btn-reserve');
-            btn.disabled = true;
-            btn.textContent = 'Đang đặt bàn…';
-
-            try {
-                await DatBanApi.create({
-                    BanAnId: selectedTableId,
-                    TenKhachHang: tenKhachHang,
-                    SoDienThoai: soDienThoai,
-                    GioDenDuyKien: new Date(ngayDat).toISOString(),
-                    CartItems: cartItems,
-                });
-
-                Toast.success('Đặt bàn thành công!');
-                cart.clear();
-                selectedTableId = null;
-                updateCartUI();
-                document.getElementById('res-date').value = '';
-                document.getElementById('res-name').value = '';
-                document.getElementById('res-phone').value = '';
-                await loadTables();
-                await loadHistory();
-                document.getElementById('history').scrollIntoView({ behavior: 'smooth' });
-            } catch (err) {
-                Toast.error(err.message || 'Đặt bàn thất bại, thử lại sau');
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Xác nhận đặt bàn';
-            }
+      featuredWrap.querySelectorAll('[data-add]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.add);
+          const d = list.find(x => (x.id ?? x.Id) === id);
+          if (!d) return;
+          Cart.add(d);
+          Toast.success(`Đã thêm ${d.tenMon ?? d.TenMon} vào giỏ món`);
         });
-
-        // ── History ───────────────────────────────────────────
-        async function loadHistory() {
-            if (!Auth.isLoggedIn()) return;
-            const tbody = document.getElementById('history-tbody');
-            tbody.innerHTML = `<tr><td colspan="5"><div class="loading-state" style="padding:var(--space-8)"><div class="spinner"></div></div></td></tr>`;
-            try {
-                const data = await DatBanApi.getMyHistory();
-                if (!data.length) {
-                    tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state" style="padding:var(--space-8)"><div class="empty-state__icon">📋</div><p>Chưa có đơn đặt bàn nào</p></div></td></tr>`;
-                    return;
-                }
-
-                // TrangThai: 0=Pending, 1=Confirmed, 2=Reserved, 3=Expired, -1=Cancelled, 4=Completed
-                const statusConfig = {
-                    0:  { label: 'Chờ xác nhận',  badgeClass: 'badge-pending',    textColor: '#b45309', bgColor: '#fef3c7' },
-                    1:  { label: 'Đang dùng',     badgeClass: 'badge-confirmed',   textColor: '#1d4ed8', bgColor: '#dbeafe' },
-                    2:  { label: 'Đã xác nhận',   badgeClass: 'badge-reserved',   textColor: '#0f766e', bgColor: '#ccfbf1' },
-                    3:  { label: 'Hết hạn',        badgeClass: 'badge-expired',    textColor: '#6b7280', bgColor: '#f3f4f6' },
-                    '-1':{ label: 'Đã hủy',        badgeClass: 'badge-cancelled',  textColor: '#991b1b', bgColor: '#fee2e2' },
-                    4:  { label: 'Hoàn thành',     badgeClass: 'badge-completed',  textColor: '#065f46', bgColor: '#d1fae5' },
-                };
-
-                tbody.innerHTML = data.map(d => {
-                    const key = String(d.trangThai ?? d.TrangThai ?? '');
-                    const cfg = statusConfig[key] || { label: key, badgeClass: 'badge-pending', textColor: '#6b7280', bgColor: '#f3f4f6' };
-                    const trangThai = d.trangThai ?? d.TrangThai;
-                    const danhGiaList = d.danhGias || d.DanhGias || [];
-                    const danhGia = danhGiaList[0] || d.danhGia || d.DanhGia || null;
-                    const hasRating = danhGia !== null;
-
-                    // Actions based on status
-                    let actions = '—';
-                    if (trangThai === 0) {
-                        // Pending → hủy
-                        actions = `<button class="btn btn-danger btn-sm" data-cancel="${d.id}">Hủy</button>`;
-                    } else if (trangThai === 1) {
-                        // Confirmed → hủy (nếu chưa dùng)
-                        actions = `<button class="btn btn-danger btn-sm" data-cancel="${d.id}">Hủy</button>`;
-                    } else if (trangThai === 4) {
-                        // Completed → đánh giá hoặc hiện sao đã đánh giá
-                        if (hasRating && danhGia) {
-                            const stars = '★'.repeat(danhGia.soSao || danhGia.SoSao) + '☆'.repeat(5 - (danhGia.soSao || danhGia.SoSao));
-                            actions = `<div style="color:#f59e0b;font-size:1rem" title="Bạn đã đánh giá ${danhGia.soSao || danhGia.SoSao} sao">${stars}</div>`;
-                        } else {
-                            actions = `<button class="btn btn-warning btn-sm" data-rate="${d.id}">Đánh giá</button>`;
-                        }
-                    }
-
-                    return `
-              <tr data-id="${d.id}">
-                <td style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--text-muted)">#${d.id}</td>
-                <td>${formatDate(d.ngayDat || d.NgayDat)}</td>
-                <td>${d.banSo || d.BanSo || `Bàn ${d.banAnId || d.BanAnId || '?'}`}</td>
-                <td>
-                  <span style="display:inline-block;padding:3px 10px;border-radius:12px;font-size:var(--text-xs);font-weight:600;
-                    color:${cfg.textColor};background:${cfg.bgColor}">
-                    ${cfg.label}
-                  </span>
-                </td>
-                <td>
-                  <div style="display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap">
-                    <a class="btn btn-ghost btn-sm" href="reservation-detail.html?id=${d.id}" title="Xem chi tiết">🔍</a>
-                    ${actions}
-                  </div>
-                </td>
-              </tr>
-            `;
-                }).join('');
-
-                // Bind cancel buttons
-                tbody.querySelectorAll('[data-cancel]').forEach(btn => {
-                    btn.addEventListener('click', async () => {
-                        if (!confirm('Xác nhận hủy đơn đặt bàn này?')) return;
-                        btn.disabled = true; btn.textContent = '…';
-                        try {
-                            await DatBanApi.cancel(parseInt(btn.dataset.cancel));
-                            Toast.success('Đã hủy đặt bàn');
-                            await loadHistory();
-                            await loadTables();
-                        } catch (err) {
-                            Toast.error(err.message || 'Không thể hủy đơn');
-                            btn.disabled = false; btn.textContent = 'Hủy';
-                        }
-                    });
-                });
-
-                // Bind rating buttons
-                tbody.querySelectorAll('[data-rate]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        showRatingModal(parseInt(btn.dataset.rate), data);
-                    });
-                });
-
-            } catch (err) {
-                tbody.innerHTML = `<tr><td colspan="5" style="color:var(--status-occupied);padding:var(--space-6)">${err.message}</td></tr>`;
-            }
-        }
-
-        // ── Detail Modal ───────────────────────────────────────
-        function showDetailModal(item) {
-            const chiTiet = item.chiTietDatMons || item.ChiTietDatMons || [];
-            const total = chiTiet.reduce((s, ct) => s + (ct.soLuong || ct.SoLuong) * (ct.gia || ct.Gia || 0), 0);
-
-            const chiTietHtml = chiTiet.length
-                ? chiTiet.map(ct => `
-                  <div style="display:flex;justify-content:space-between;padding:var(--space-2) 0;border-bottom:1px solid var(--border-subtle)">
-                    <span style="color:var(--text-secondary)">${ct.tenMon || ct.TenMon || '?'} × ${ct.soLuong || ct.SoLuong}</span>
-                    <span style="font-family:var(--font-mono);font-weight:500;color:var(--accent-primary);font-variant-numeric:tabular-nums">${formatPrice((ct.soLuong || ct.SoLuong) * (ct.gia || ct.Gia || 0))}</span>
-                  </div>`).join('')
-                : '<p style="color:var(--text-muted);font-size:var(--text-sm)">Không có món ăn kèm</p>';
-
-            const modal = document.createElement('div');
-            modal.className = 'modal-overlay';
-            modal.innerHTML = `
-              <div class="modal" style="max-width:480px">
-                <div class="modal__header">
-                  <h3 class="modal__title">Chi tiết đơn #${item.id || item.Id}</h3>
-                  <button class="modal__close modal-close-btn">✕</button>
-                </div>
-                <div style="padding:var(--space-5);display:flex;flex-direction:column;gap:var(--space-4)">
-                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)">
-                    <div>
-                      <div style="font-size:var(--text-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">Khách hàng</div>
-                      <div style="font-size:var(--text-sm);margin-top:2px">${item.tenKhachHang || item.TenKhachHang}</div>
-                    </div>
-                    <div>
-                      <div style="font-size:var(--text-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">SĐT</div>
-                      <div style="font-size:var(--text-sm);margin-top:2px">${item.soDienThoai || item.SoDienThoai}</div>
-                    </div>
-                    <div>
-                      <div style="font-size:var(--text-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">Ngày đặt</div>
-                      <div style="font-size:var(--text-sm);margin-top:2px">${formatDate(item.ngayDat || item.NgayDat)}</div>
-                    </div>
-                    <div>
-                      <div style="font-size:var(--text-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">Giờ đến</div>
-                      <div style="font-size:var(--text-sm);margin-top:2px">${formatDate(item.gioDenDuyKien || item.GioDenDuyKien)}</div>
-                    </div>
-                  </div>
-                  <div>
-                    <div style="font-size:var(--text-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:var(--space-3)">Món đã đặt</div>
-                    ${chiTietHtml}
-                  </div>
-                  ${chiTiet.length ? `
-                  <div style="display:flex;justify-content:space-between;align-items:center;padding-top:var(--space-3);border-top:2px solid var(--border-subtle)">
-                    <span style="font-weight:600;color:var(--text-primary)">Tổng cộng</span>
-                    <span style="font-family:var(--font-mono);font-size:var(--text-md);color:var(--accent-primary);font-weight:500;font-variant-numeric:tabular-nums">${formatPrice(total)}</span>
-                  </div>` : ''}
-                </div>
-              </div>
-            `;
-            document.body.appendChild(modal);
-            modal.querySelector('.modal-close-btn').addEventListener('click', () => modal.remove());
-            modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
-        }
-
-        // ── Rating Modal ───────────────────────────────────────
-        function showRatingModal(datBanId, dataList) {
-            const item = dataList.find(d => (d.id || d.Id) === datBanId);
-            if (!item) return;
-
-            const chiTiet = item.chiTietDatMons || item.ChiTietDatMons || [];
-            const total = chiTiet.reduce((s, ct) => s + (ct.soLuong || ct.SoLuong) * (ct.gia || ct.Gia || 0), 0);
-
-            const modal = document.createElement('div');
-            modal.className = 'modal-overlay';
-            modal.innerHTML = `
-              <div class="modal" style="max-width:460px">
-                <div class="modal__header">
-                  <h3 class="modal__title">Đánh giá dịch vụ</h3>
-                  <button class="modal__close modal-close-btn">✕</button>
-                </div>
-                <div style="padding:var(--space-5)">
-                  <div style="text-align:center;margin-bottom:var(--space-6)">
-                    <div style="font-size:var(--text-sm);color:var(--text-muted);margin-bottom:var(--space-3)">
-                      Đơn #${datBanId} — ${item.banSo || item.BanSo || `Bàn ${item.banAnId || item.BanAnId || '?'}`} — ${formatPrice(total)}
-                    </div>
-                    <div id="rating-stars" style="font-size:2rem;cursor:pointer;letter-spacing:4px;user-select:none">
-                      <span data-star="1" style="color:var(--text-muted);transition:color 0.2s">☆</span>
-                      <span data-star="2" style="color:var(--text-muted);transition:color 0.2s">☆</span>
-                      <span data-star="3" style="color:var(--text-muted);transition:color 0.2s">☆</span>
-                      <span data-star="4" style="color:var(--text-muted);transition:color 0.2s">☆</span>
-                      <span data-star="5" style="color:var(--text-muted);transition:color 0.2s">☆</span>
-                    </div>
-                    <div id="rating-label" style="font-size:var(--text-sm);color:var(--text-muted);margin-top:var(--space-2);min-height:1.5em"></div>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label">Ý kiến của bạn (không bắt buộc)</label>
-                    <textarea class="form-textarea" id="rating-content" rows="4"
-                      placeholder="Chia sẻ trải nghiệm của bạn về chất lượng món ăn, phục vụ…"></textarea>
-                  </div>
-                  <button class="btn btn-primary" id="rating-submit" style="width:100%;justify-content:center;margin-top:var(--space-4)">
-                    Gửi đánh giá
-                  </button>
-                </div>
-              </div>
-            `;
-            document.body.appendChild(modal);
-
-            let selectedStar = 0;
-            const starLabels = ['', 'Rất tệ', 'Tệ', 'Bình thường', 'Tốt', 'Tuyệt vời'];
-
-            modal.querySelectorAll('[data-star]').forEach(span => {
-                span.addEventListener('click', () => {
-                    selectedStar = parseInt(span.dataset.star);
-                    modal.querySelectorAll('[data-star]').forEach(s => {
-                        s.textContent = parseInt(s.dataset.star) <= selectedStar ? '★' : '☆';
-                        s.style.color = parseInt(s.dataset.star) <= selectedStar ? '#f59e0b' : 'var(--text-muted)';
-                    });
-                    modal.querySelector('#rating-label').textContent = starLabels[selectedStar];
-                });
-            });
-
-            modal.querySelector('#rating-submit').addEventListener('click', async () => {
-                if (selectedStar === 0) {
-                    Toast.error('Vui lòng chọn số sao');
-                    return;
-                }
-                const btn = modal.querySelector('#rating-submit');
-                btn.disabled = true;
-                btn.textContent = 'Đang gửi…';
-                try {
-                    await DatBanApi.submitRating({
-                        DatBanId: datBanId,
-                        SoSao: selectedStar,
-                        NoiDung: modal.querySelector('#rating-content').value.trim() || null,
-                    });
-                    modal.remove();
-                    Toast.success('Cảm ơn bạn đã đánh giá!');
-                    await loadHistory();
-                } catch (err) {
-                    Toast.error(err.message || 'Gửi đánh giá thất bại');
-                    btn.disabled = false;
-                    btn.textContent = 'Gửi đánh giá';
-                }
-            });
-
-            modal.querySelector('.modal-close-btn').addEventListener('click', () => modal.remove());
-            modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
-        }
-
-        // ── Init ──────────────────────────────────────────────
-        renderNavbar();
-        await loadTables();
-
-        // Set min datetime to now
-        const now = new Date();
-        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-        document.getElementById('res-date').min = now.toISOString().slice(0, 16);
-
-        // ── SignalR Realtime ───────────────────────────────────
-        // Dùng CDN script @microsoft/signalr (nạp trước thẻ script type=module)
-        (async () => {
-            if (typeof signalR === 'undefined') return; // chưa load CDN
-            const BASE = 'http://localhost:5188';
-            const connection = new signalR.HubConnectionBuilder()
-                .withUrl(`${BASE}/hubs/table`)
-                .withAutomaticReconnect()
-                .build();
-
-            connection.on('TableStatusChanged', (payload) => {
-                // Cập nhật mảng tables local nếu có bàn trùng id
-                const idx = tables.findIndex(t => (t.id ?? t.Id) === payload.banAnId);
-                if (idx !== -1) {
-                    tables[idx].trangThai = payload.trangThai;
-                    tables[idx].TrangThai = payload.trangThai;
-                }
-
-                // Nếu người dùng đang chọn đúng bàn này → cảnh báo ngay
-                if (selectedTableId === payload.banAnId && payload.trangThai !== 0) {
-                    selectedTableId = null;
-                    Toast.error(`⚠️ ${payload.message || 'Bàn này vừa được đặt. Vui lòng chọn bàn khác!'}`);
-                }
-
-                // Vẽ lại sơ đồ bàn không cần fetch lại API
-                renderTableGrid();
-
-                // Cập nhật luôn bảng Lịch sử đặt bàn của khách (khi Admin xác nhận / thanh toán / hủy)
-                if (Auth.isLoggedIn()) {
-                    loadHistory();
-                }
-            });
-
-            try {
-                await connection.start();
-                console.log('[SignalR] Kết nối thành công →', connection.connectionId);
-            } catch (err) {
-                console.warn('[SignalR] Không thể kết nối:', err);
-            }
-        })();
-    </script>
+      });
+    } catch (err) {
+      console.warn(err);
+    }
+  </script>
 </body>
 </html>

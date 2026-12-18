@@ -5,7 +5,7 @@
 // ============================================================
 
 import { Auth as AuthService } from '../js/services/authService.js';
-import { DatBanApi, MonAnApi, formatDate, formatPrice, getImageUrl, Toast } from '../js/apiClient.js';
+import { DatBanApi, MonAnApi, formatDate, formatPrice, getImageUrl, Toast, VIETQR_CONFIG, buildVietQrUrl } from '../js/apiClient.js';
 
 export default class ReservationDetailComponent {
   /**
@@ -101,7 +101,7 @@ export default class ReservationDetailComponent {
         <div style="font-family:var(--font-display);font-size:6rem;font-weight:300;color:var(--border-active);line-height:1">${code}</div>
         <div style="font-size:var(--text-lg);color:var(--text-muted);margin-top:var(--space-4)">${msg}</div>
         <div style="margin-top:var(--space-8);display:flex;gap:var(--space-4);justify-content:center">
-          <a href="index.html" class="btn btn-secondary">← Lịch sử đặt bàn</a>
+          <a href="lich-su.html" class="btn btn-secondary">← Lịch sử đặt bàn</a>
           <a href="index.html"   class="btn btn-ghost">Trang chủ</a>
         </div>
       </div>`;
@@ -177,8 +177,8 @@ export default class ReservationDetailComponent {
             </div>`;
         }).join('')
       : `<div style="padding:var(--space-10);text-align:center;color:var(--text-muted)">
-           <div style="font-size:2.5rem;opacity:.35;margin-bottom:var(--space-3)">🍽️</div>
-           <p>Không có thông tin món ăn</p>
+           <div style="font-size:2.5rem;opacity:.35;margin-bottom:var(--space-3)">🪑</div>
+           <p>Đơn chỉ đặt giữ chỗ (chưa chọn món trước)</p>
          </div>`;
 
     // Cancel button — chỉ hiện khi đơn đang chờ xác nhận (st === 0), áp dụng cho cả admin lẫn user
@@ -197,7 +197,7 @@ export default class ReservationDetailComponent {
       <nav class="breadcrumb">
         <a href="index.html">Trang chủ</a>
         <span class="breadcrumb__sep">›</span>
-        <a href="index.html">Tài khoản</a>
+        <a href="${this.isAdmin ? 'admin.html' : 'lich-su.html'}">${this.isAdmin ? 'Quản trị' : 'Lịch sử đặt bàn'}</a>
         <span class="breadcrumb__sep">›</span>
         <span class="breadcrumb__current">Đơn #${r.id}</span>
       </nav>`;
@@ -298,19 +298,22 @@ export default class ReservationDetailComponent {
         </div>
       </div>`;
 
-    // Add more dishes button — chỉ hiện khi đơn đã xác nhận (TrangThai = 1)
-    const addMoreDishesHTML = (st === 1) ? `
+    // Add more dishes & QR Payment buttons — hiện khi đơn đã xác nhận / đang dùng (TrangThai = 1 hoặc 2)
+    const addMoreDishesHTML = (st === 1 || st === 2) ? `
       <button class="btn btn-outline" id="rdc-add-dishes">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
         Đặt thêm món
+      </button>
+      <button class="btn btn-primary" id="rdc-show-qr">
+        💳 Mã QR thanh toán
       </button>` : '';
 
     // Action bar
     const actionBarHTML = `
       <div class="action-bar">
-        <a href="index.html" class="btn btn-ghost">
+        <a href="${this.isAdmin ? 'admin.html' : 'lich-su.html'}" class="btn btn-ghost">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="19" y1="12" x2="5" y2="12"/>
             <polyline points="12 19 5 12 12 5"/>
@@ -341,6 +344,63 @@ export default class ReservationDetailComponent {
   _bindActions() {
     document.getElementById('rdc-cancel')?.addEventListener('click', () => this._handleCancel());
     document.getElementById('rdc-add-dishes')?.addEventListener('click', () => this._openAddDishesModal());
+    document.getElementById('rdc-show-qr')?.addEventListener('click', () => this._openQrPaymentModal());
+  }
+
+  _openQrPaymentModal() {
+    const r = this.res;
+    const vq = VIETQR_CONFIG;
+    const addInfo = `Thanh toan don ${r.id}`;
+    const qrUrl = buildVietQrUrl(r.total, addInfo);
+
+    document.getElementById('rdc-qr-overlay')?.remove();
+    const overlay = document.createElement('div');
+    overlay.className = 'rdc-qr-overlay active';
+    overlay.id = 'rdc-qr-overlay';
+    overlay.innerHTML = `
+      <div class="rdc-qr-modal" style="width:380px">
+        <div class="rdc-qr-header">
+          <span class="rdc-qr-title">💳 Thanh toán QR — Đơn #${r.id}</span>
+          <button class="rdc-qr-close" id="rdc-qr-close" type="button">✕</button>
+        </div>
+        <div class="rdc-qr-body" style="padding:var(--space-6)">
+          <div class="rdc-qr-label">Quét mã VietQR bằng ứng dụng Ngân hàng / Ví điện tử</div>
+          <img class="rdc-qr-img" src="${qrUrl}" alt="VietQR Thanh toán" style="width:240px;height:auto;padding:8px" />
+          <div class="rdc-qr-amount">${formatPrice(r.total)}</div>
+          <div style="width:100%;font-size:var(--text-xs);color:var(--text-muted);display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--bg-surface);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);border:1px solid var(--border-subtle)">
+            <div style="display:flex;justify-content:space-between"><span>Ngân hàng:</span><strong style="color:var(--text-primary)">${vq.BANK_NAME}</strong></div>
+            <div style="display:flex;justify-content:space-between"><span>Số tài khoản:</span><strong style="color:var(--text-primary);font-family:var(--font-mono)">${vq.ACCOUNT_NO}</strong></div>
+            <div style="display:flex;justify-content:space-between"><span>Chủ TK:</span><strong style="color:var(--text-primary)">${vq.ACCOUNT_NAME}</strong></div>
+            <div style="display:flex;justify-content:space-between"><span>Nội dung:</span><strong style="color:var(--accent-primary)">${addInfo}</strong></div>
+          </div>
+          <div style="display:flex;gap:var(--space-3);width:100%;justify-content:center;margin-top:var(--space-2)">
+            <button class="btn btn-ghost btn-sm" id="rdc-qr-print" type="button">🖨️ In hóa đơn</button>
+            ${this.isAdmin ? `<button class="btn btn-primary btn-sm" id="rdc-qr-confirm" type="button">✓ Xác nhận đã thu tiền</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+
+    document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    document.getElementById('rdc-qr-close')?.addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    document.getElementById('rdc-qr-print')?.addEventListener('click', () => window.print());
+    document.getElementById('rdc-qr-confirm')?.addEventListener('click', async () => {
+      if (!confirm(`Xác nhận đã nhận thanh toán cho đơn #${r.id}?`)) return;
+      const btn = document.getElementById('rdc-qr-confirm');
+      btn.disabled = true;
+      btn.textContent = 'Đang xử lý…';
+      try {
+        await DatBanApi.confirmPayment(r.id);
+        Toast.success('Đã xác nhận thanh toán và giải phóng bàn!');
+        close();
+        setTimeout(() => this.init(), 500);
+      } catch (err) {
+        Toast.error(err.message || 'Lỗi xác nhận thanh toán');
+        btn.disabled = false;
+        btn.textContent = '✓ Xác nhận đã thu tiền';
+      }
+    });
   }
 
   async _handleCancel() {
@@ -513,9 +573,18 @@ export default class ReservationDetailComponent {
       const piTotal = document.getElementById('pi-total');
       if (piTotal) piTotal.innerHTML = `TỔNG CỘNG: <strong>${formatPrice(r.total)}</strong>`;
 
-      // Hide QR section — will be replaced by VietQR modal
       const piQrSection = document.getElementById('pi-qr-section');
-      if (piQrSection) piQrSection.style.display = 'none';
+      if (piQrSection) {
+        if (r.total > 0) {
+          piQrSection.style.display = '';
+          const piQrImg = document.getElementById('pi-qr-img');
+          const piQrAmount = document.getElementById('pi-qr-amount');
+          if (piQrImg) piQrImg.src = buildVietQrUrl(r.total, `Thanh toan don ${r.id}`);
+          if (piQrAmount) piQrAmount.textContent = formatPrice(r.total);
+        } else {
+          piQrSection.style.display = 'none';
+        }
+      }
     });
   }
 }

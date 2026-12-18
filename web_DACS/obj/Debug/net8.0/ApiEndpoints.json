@@ -137,6 +137,74 @@
     "ReturnTypes": []
   },
   {
+    "ContainingType": "web_DACS.Controllers.Api.DashboardController",
+    "Method": "GetBookingsByStatus",
+    "RelativePath": "api/Dashboard/bookings-by-status",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "web_DACS.Controllers.Api.DashboardController",
+    "Method": "GetRecentBookings",
+    "RelativePath": "api/Dashboard/recent-bookings",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "limit",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "web_DACS.Controllers.Api.DashboardController",
+    "Method": "GetRevenueByDay",
+    "RelativePath": "api/Dashboard/revenue-by-day",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "days",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "web_DACS.Controllers.Api.DashboardController",
+    "Method": "GetStats",
+    "RelativePath": "api/Dashboard/stats",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "web_DACS.Controllers.Api.DashboardController",
+    "Method": "GetTopDishes",
+    "RelativePath": "api/Dashboard/top-dishes",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "top",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "web_DACS.Controllers.Api.DatBanController",
     "Method": "GetIndex",
     "RelativePath": "api/DatBan",
@@ -237,6 +305,22 @@
       {
         "Name": "request",
         "Type": "web_DACS.DTOs.DanhGiaRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "web_DACS.Controllers.Api.DatBanController",
+    "Method": "DatThemMon",
+    "RelativePath": "api/DatBan/DatThemMon",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "web_DACS.DTOs.DatThemMonRequest",
         "IsRequired": true
       }
     ],

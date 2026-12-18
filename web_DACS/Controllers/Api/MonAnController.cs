@@ -14,17 +14,20 @@ namespace web_DACS.Controllers.Api
     public class MonAnController : ControllerBase
     {
         private readonly IMonAnService _monAnService;
+        private readonly IRecommendationService _recommendationService;
         private readonly IDatBanRepository _datBanRepo;
         private readonly IChiTietDatMonRepository _chiTietDatMonRepo;
         private readonly IWebHostEnvironment _environment;
 
         public MonAnController(
             IMonAnService monAnService,
+            IRecommendationService recommendationService,
             IDatBanRepository datBanRepo,
             IChiTietDatMonRepository chiTietDatMonRepo,
             IWebHostEnvironment environment)
         {
             _monAnService = monAnService;
+            _recommendationService = recommendationService;
             _datBanRepo = datBanRepo;
             _chiTietDatMonRepo = chiTietDatMonRepo;
             _environment = environment;
@@ -40,13 +43,45 @@ namespace web_DACS.Controllers.Api
             return result; // Trả thẳng ApiResponse, KHÔNG bọc thêm Ok() để tránh double-wrap
         }
 
-        [HttpGet("{id}")]
+        [HttpGet("{id:int}")]
         [AllowAnonymous]
         public async Task<IActionResult> GetMonAnById(int id)
         {
             var result = await _monAnService.GetByIdAsync(id);
             if (!result.Status) return NotFound(result);
             return result; // Trả thẳng ApiResponse, KHÔNG bọc thêm Ok()
+        }
+
+        [HttpGet("goi-y")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetRecommendations(
+            [FromQuery] string? monAnIds = null,
+            [FromQuery] int topK = 5)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var selectedIds = (monAnIds ?? string.Empty)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(s => int.TryParse(s, out var id) ? id : 0)
+                .Where(id => id > 0)
+                .Distinct()
+                .ToList();
+
+            var result = await _recommendationService.GetRecommendationsAsync(userId, selectedIds, topK);
+            return result;
+        }
+
+        [HttpPost("chat-goi-y")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ChatRecommend([FromBody] ChatRecommendRequest request)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var result = await _recommendationService.ChatRecommendAsync(
+                request.Message,
+                userId,
+                request.CartMonAnIds ?? new List<int>(),
+                request.TopK <= 0 ? 6 : request.TopK,
+                request.ChatHistory);
+            return result;
         }
 
         [HttpPost]
@@ -163,5 +198,13 @@ namespace web_DACS.Controllers.Api
         public decimal Gia { get; set; }
         public string? Loai { get; set; }
         public string? HinhAnh { get; set; }
+    }
+
+    public class ChatRecommendRequest
+    {
+        public string Message { get; set; } = string.Empty;
+        public List<int>? CartMonAnIds { get; set; }
+        public int TopK { get; set; } = 6;
+        public List<ChatHistoryTurnDto>? ChatHistory { get; set; }
     }
 }

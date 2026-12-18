@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3TA — Chi tiết đặt bàn</title>
-  <link rel="stylesheet" href="css/shared.css"" />
+  <title>Chi tiết đơn đặt bàn — Hải Sản 3TA</title>
+  <link rel="stylesheet" href="css/shared.css" />
   <style>
 
     /* ── Page ────────────────────────────────────────────── */
@@ -18,12 +18,11 @@
     .detail-page::before {
       content: '';
       position: fixed;
-      inset: 0;
+      top: 0; left: 0; right: 0;
+      height: 360px;
+      background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(255, 61, 0, 0.06) 0%, transparent 75%);
       pointer-events: none;
       z-index: 0;
-      background:
-        radial-gradient(ellipse 60% 50% at 80% 10%, rgba(14,77,110,0.2) 0%, transparent 60%),
-        radial-gradient(ellipse 40% 50% at 10% 80%, rgba(26,122,138,0.1) 0%, transparent 55%);
     }
 
     .detail-container {
@@ -219,13 +218,14 @@
     .tl-step.done .tl-dot {
       background: linear-gradient(135deg, var(--color-teal), var(--color-wave));
       border-color: var(--color-wave);
-      box-shadow: 0 0 14px rgba(42,171,184,0.35);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(255, 61, 0, 0.3);
     }
 
     .tl-step.active .tl-dot {
       border-color: var(--accent-primary);
-      background: rgba(42,171,184,0.1);
-      box-shadow: 0 0 0 4px rgba(42,171,184,0.15);
+      background: rgba(255, 61, 0, 0.1);
+      box-shadow: 0 0 0 4px rgba(255, 61, 0, 0.15);
       animation: pulse-glow 2s ease infinite;
     }
 
@@ -299,7 +299,7 @@
     }
 
     .dish-item:last-child { border-bottom: none; }
-    .dish-item:hover { background: rgba(42,171,184,0.025); }
+    .dish-item:hover { background: rgba(255, 61, 0, 0.025); }
 
     .dish-item__img {
       width: 58px; height: 58px;
@@ -583,7 +583,7 @@
       display: flex; align-items: center; justify-content: space-between;
       padding: var(--space-4) var(--space-6);
       border-bottom: 1px solid var(--border-subtle);
-      background: linear-gradient(135deg, rgba(42,171,184,0.08), rgba(26,122,138,0.05));
+      background: linear-gradient(135deg, rgba(255, 61, 0, 0.08), rgba(229, 57, 42, 0.04));
     }
     .rdc-qr-title { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 500; color: var(--text-primary); }
     .rdc-qr-close {
@@ -635,18 +635,7 @@
 </head>
 <body>
 
-  <!-- Navbar -->
-  <nav class="navbar">
-    <a href="index.html" class="navbar__brand" style="text-decoration:none">
-      <span style="font-size:1.4rem">🌊</span>
-      3<span class="accent">T</span>A
-    </a>
-    <ul class="navbar__nav">
-      <li><a href="index.html">Trang chủ</a></li>
-      <li><a href="index.html#menu">Thực đơn</a></li>
-    </ul>
-    <div class="navbar__actions" id="navbar-actions"></div>
-  </nav>
+  <div id="site-navbar"></div>
 
   <div class="detail-page">
     <div class="detail-container" id="page-root">
@@ -687,23 +676,13 @@
   <script type="module">
     import ReservationDetailComponent from './components/ReservationDetailComponent.js';
     import { Toast } from './js/apiClient.js';
-
-    // ── Auth guard ─────────────────────────────────────────
     import { Auth } from './js/services/authService.js';
+    import { initSiteShell } from './js/services/siteShell.js';
+
+    initSiteShell({ activePage: 'history' });
     if (!Auth.isLoggedIn()) {
       window.location.href = 'login.html';
     }
-
-    // ── Navbar ─────────────────────────────────────────────
-    const username = Auth.getUsername() || 'User';
-    const initial  = username.charAt(0).toUpperCase();
-    document.getElementById('navbar-actions').innerHTML = `
-      <div style="display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-4);border-radius:var(--radius-full);border:1px solid var(--border-subtle);font-size:var(--text-sm);color:var(--text-secondary);background:var(--bg-surface)">
-        <div style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--color-teal),var(--color-wave));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--color-deep)">${initial}</div>
-        ${username}
-      </div>
-      ${Auth.isAdmin() ? `<a href="admin.html" class="btn btn-ghost btn-sm">Admin ↗</a>` : ''}
-    `;
     const comp = new ReservationDetailComponent('#page-root');
     comp.init();
 

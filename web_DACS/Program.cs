@@ -65,6 +65,15 @@ builder.Services.AddScoped<IMonAnService, MonAnService>();
 builder.Services.AddScoped<IDatBanService, DatBanService>();
 builder.Services.AddScoped<IBanAnService, BanAnService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<IRecommendationService, RecommendationService>();
+
+var recBaseUrl = builder.Configuration["RecommendationApi:BaseUrl"] ?? "http://127.0.0.1:8000";
+var recTimeout = builder.Configuration.GetValue<int?>("RecommendationApi:TimeoutSeconds") ?? 25;
+builder.Services.AddHttpClient("RecommendationApi", client =>
+{
+    client.BaseAddress = new Uri(recBaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(recTimeout);
+});
 builder.Services.AddControllers();
 builder.Services.AddSignalR();
 builder.Services.AddEndpointsApiExplorer();

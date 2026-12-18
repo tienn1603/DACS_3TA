@@ -102,6 +102,16 @@ export const AccountApi = {
 export const MonAnApi = {
   getAll:   () => get('/api/MonAn', { auth: false }),
   getById:  (id) => get(`/api/MonAn/${id}`, { auth: false }),
+  getRecommendations: (monAnIds = [], topK = 5) => {
+    const params = new URLSearchParams();
+    if (Array.isArray(monAnIds) && monAnIds.length > 0) {
+      params.set('monAnIds', monAnIds.join(','));
+    }
+    params.set('topK', String(topK));
+    return get(`/api/MonAn/goi-y?${params.toString()}`);
+  },
+  chatRecommend: (message, cartMonAnIds = [], topK = 6, chatHistory = []) =>
+    post('/api/MonAn/chat-goi-y', { message, cartMonAnIds, topK, chatHistory }),
   create:   (formData) => postForm('/api/MonAn', formData),
   update:   (id, formData) => request(`/api/MonAn/${id}/with-image`, { method: 'PUT', body: formData, isForm: true }),
   delete:   (id) => del(`/api/MonAn/${id}`),
@@ -128,6 +138,25 @@ export const DatBanApi = {
   cancelByAdmin: (id) => del(`/api/DatBan/cancel-by-admin/${id}`),
   datThemMon:    (payload) => post('/api/DatBan/DatThemMon', payload),
 };
+
+// ── VietQR (Cấu hình tài khoản nhận thanh toán QR) ───────────
+export const VIETQR_CONFIG = {
+  BANK_ID:      '970422',             // Mã BIN ngân hàng (970422 = MB Bank, 970436 = Vietcombank, 970415 = VietinBank, 970418 = BIDV...)
+  BANK_NAME:    'MB Bank',
+  ACCOUNT_NO:   '0933550847',         // Số tài khoản nhận tiền
+  ACCOUNT_NAME: 'NGUYEN NHAT TIEN',   // Tên chủ tài khoản (không dấu, in hoa)
+  TEMPLATE:     'compact2',           // Giao diện mã QR: compact2 | compact | qr_only | print
+};
+
+export function buildVietQrUrl(amount = 0, addInfo = '') {
+  const vq = VIETQR_CONFIG;
+  const cleanAmount = Math.max(0, Math.round(Number(amount) || 0));
+  const params = new URLSearchParams();
+  if (cleanAmount > 0) params.set('amount', String(cleanAmount));
+  if (addInfo) params.set('addInfo', addInfo);
+  if (vq.ACCOUNT_NAME) params.set('accountName', vq.ACCOUNT_NAME);
+  return `https://img.vietqr.io/image/${vq.BANK_ID}-${vq.ACCOUNT_NO}-${vq.TEMPLATE}.png?${params.toString()}`;
+}
 
 // ── VNPay ─────────────────────────────────────────────────────
 export const VNPayApi = {
