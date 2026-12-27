@@ -4,6 +4,7 @@ using System.Security.Claims;
 using web_DACS.DTOs;
 using web_DACS.Models;
 using web_DACS.Repositories.Interfaces;
+using web_DACS.Services.Implementations;
 using web_DACS.Services.Interfaces;
 
 namespace web_DACS.Controllers.Api
@@ -15,6 +16,7 @@ namespace web_DACS.Controllers.Api
     {
         private readonly IMonAnService _monAnService;
         private readonly IRecommendationService _recommendationService;
+        private readonly ReviewSentimentService _reviewSentimentService;
         private readonly IDatBanRepository _datBanRepo;
         private readonly IChiTietDatMonRepository _chiTietDatMonRepo;
         private readonly IWebHostEnvironment _environment;
@@ -22,12 +24,14 @@ namespace web_DACS.Controllers.Api
         public MonAnController(
             IMonAnService monAnService,
             IRecommendationService recommendationService,
+            ReviewSentimentService reviewSentimentService,
             IDatBanRepository datBanRepo,
             IChiTietDatMonRepository chiTietDatMonRepo,
             IWebHostEnvironment environment)
         {
             _monAnService = monAnService;
             _recommendationService = recommendationService;
+            _reviewSentimentService = reviewSentimentService;
             _datBanRepo = datBanRepo;
             _chiTietDatMonRepo = chiTietDatMonRepo;
             _environment = environment;
@@ -68,6 +72,14 @@ namespace web_DACS.Controllers.Api
 
             var result = await _recommendationService.GetRecommendationsAsync(userId, selectedIds, topK);
             return result;
+        }
+
+        [HttpGet("goi-y-cam-xuc")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetSentimentRecommendations([FromQuery] int topK = 5)
+        {
+            var items = await _reviewSentimentService.GetTopDishesAsync(topK);
+            return ApiResponse.Ok("Gợi ý món theo cảm xúc đánh giá (PhoBERT).", new { items });
         }
 
         [HttpPost("chat-goi-y")]

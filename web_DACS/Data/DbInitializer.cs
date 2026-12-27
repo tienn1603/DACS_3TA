@@ -56,6 +56,90 @@ namespace web_DACS.Data
 
             await SeedBanAnAsync(dbContext);
             await SeedMonAnAsync(dbContext);
+            await SeedDemoReviewsAsync(dbContext, userManager, adminUser);
+        }
+
+        // Du lieu danh gia MO PHONG de demo luong goi y theo cam xuc PhoBERT.
+        // Khong tham gia huấn luyện: tap train la VSA - Food Reviews (Kaggle).
+        private static async Task SeedDemoReviewsAsync(
+            ApplicationDbContext dbContext, UserManager<ApplicationUser> userManager, ApplicationUser user)
+        {
+            // Chi bo qua neu da co review CO NOI DUNG va Lien Ket voi mon an (co the dung de cham diem).
+            var hasLinkedReview = await (
+                from d in dbContext.DanhGias
+                join c in dbContext.ChiTietDatMons on d.DatBanId equals c.DatBanId
+                where !string.IsNullOrWhiteSpace(d.NoiDung)
+                select d.Id
+            ).AnyAsync();
+            if (hasLinkedReview) return;
+
+            var dishes = await dbContext.MonAns.OrderBy(m => m.Id).ToListAsync();
+            if (dishes.Count == 0) return;
+
+            var tables = await dbContext.BanAns.OrderBy(b => b.Id).ToListAsync();
+            if (tables.Count == 0) return;
+
+            // Cap (ten mon, noi dung review, so sao) - chi de demo, khong dung de train
+            var samples = new (string TenMon, string NoiDung, int SoSao)[]
+            {
+                ("Tôm Hùm Nướng Phô Mai", "Tôm hùm tươi, phô mai béo ngậy, món này tuyệt vời nhất!", 5),
+                ("Tôm Hùm Nướng Phô Mai", "Rất ngon, đáng tiền, nhất định sẽ gọi lại lần sau.", 5),
+                ("Tôm Hùm Nướng Phô Mai", "Hải sản tươi và chế biến rất đậm đà, phục vụ chu đáo.", 5),
+                ("Cua Rang Me", "Cua thịt chắc, sốt me chua ngọt vừa khẩu vị, cực kỳ hấp dẫn.", 5),
+                ("Cua Rang Me", "Ngon nhưng hơi mặn một chút, vẫn đáng thử.", 4),
+                ("Bào Ngư Nướng Mỡ Hành", "Bào ngư giòn ngọt, mỡ hành thơm lừng, rất xuất sắc.", 5),
+                ("Bào Ngư Nướng Mỡ Hành", "Món đắt nhưng chất lượng xứng đáng, sẽ quay lại.", 5),
+                ("Lẩu Hải Sản Thập Cẩm", "Nồi lẩu đầy ắp hải sản tươi, nước dùng chua cay rất ngon.", 5),
+                ("Lẩu Hải Sản Thập Cẩm", "Ngon, không khí ấm cúng, gia đình mình rất thích.", 5),
+                ("Hàu Nướng Phô Mai", "Hàu béo ngậy phủ phô mai tan chảy, ăn rất mê.", 5),
+                ("Coca Cola", "Nước ngọt ướp lạnh sảng khoái, hợp với món nướng.", 4),
+                ("Coca Cola", "Đồ uống bình thường, giá hơi cao so với ngoài quán.", 2),
+                ("Bia Heineken", "Bia lạnh, rất hợp với hải sản nướng.", 4),
+                ("Nước Cam Ép Tươi", "Cam ép tươi mát, không đường, rất đặc biệt.", 5),
+                ("Gỏi Xoài Khô Cá Sặc", "Xoài chua ngọt hòa quyện, khô cá giòn rụm, món khai vị tuyệt.", 5),
+                ("Mực Nướng Sa Tế", "Mực dai giòn, sa tế cay nồng đúng vị, nhưng hơi khô.", 3),
+                ("Cơm Chiên Hải Sản", "Cơm chiên hạt tơi, tôm mực nhiều, nói chung ổn.", 4),
+                ("Bánh Flan Caramel", "Flan mềm mịn, caramel không đắng, tráng miệng rất ngon.", 5),
+            };
+
+            var dishByName = dishes.Where(d => d.TenMon != null).ToDictionary(d => d.TenMon!, d => d.Id);
+            int tableIdx = 0;
+            foreach (var (tenMon, noiDung, soSao) in samples)
+            {
+                if (!dishByName.TryGetValue(tenMon, out var monAnId)) continue;
+                var ban = tables[tableIdx % tables.Count];
+                var datBan = new DatBan
+                {
+                    BanAnId = ban.Id,
+                    UserId = user.Id,
+                    TenKhachHang = user.FullName ?? "Khách demo",
+                    SoDienThoai = "0900000000",
+                    NgayDat = DateTime.UtcNow.AddDays(-5 + tableIdx % 5),
+                    GioDenDuyKien = DateTime.UtcNow.AddDays(-5 + tableIdx % 5),
+                    TrangThai = 3, // Da hoan thanh
+                    TongTien = 0
+                };
+                dbContext.DatBans.Add(datBan);
+                await dbContext.SaveChangesAsync();
+
+                dbContext.ChiTietDatMons.Add(new ChiTietDatMon
+                {
+                    BanAnId = ban.Id,
+                    MonAnId = monAnId,
+                    SoLuong = 1,
+                    DatBanId = datBan.Id
+                });
+                dbContext.DanhGias.Add(new DanhGia
+                {
+                    DatBanId = datBan.Id,
+                    UserId = user.Id,
+                    SoSao = soSao,
+                    NoiDung = noiDung,
+                    NgayDanhGia = DateTime.UtcNow.AddDays(-4 + tableIdx % 4)
+                });
+                tableIdx++;
+            }
+            await dbContext.SaveChangesAsync();
         }
 
         private static async Task SeedBanAnAsync(ApplicationDbContext dbContext)

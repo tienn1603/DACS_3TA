@@ -110,6 +110,8 @@ export const MonAnApi = {
     params.set('topK', String(topK));
     return get(`/api/MonAn/goi-y?${params.toString()}`);
   },
+  getSentimentRecommendations: (topK = 6) =>
+    get(`/api/MonAn/goi-y-cam-xuc?topK=${topK}`),
   chatRecommend: (message, cartMonAnIds = [], topK = 6, chatHistory = []) =>
     post('/api/MonAn/chat-goi-y', { message, cartMonAnIds, topK, chatHistory }),
   create:   (formData) => postForm('/api/MonAn', formData),

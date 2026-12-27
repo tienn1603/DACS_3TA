@@ -428,13 +428,11 @@
       const selectedIds = Cart.getIds();
 
       if (sub) {
-        sub.textContent = selectedIds.length > 0
-          ? 'Món ăn & đồ uống hợp dùng kèm với các món bạn vừa chọn'
-          : (Auth.isLoggedIn() ? 'Đề xuất cá nhân hóa từ lịch sử & khẩu vị của bạn' : 'Các món đặc sắc được nhiều thực khách yêu thích');
+        sub.textContent = 'Gợi ý món được khách khen nhiều nhất — phân tích cảm xúc đánh giá bằng PhoBERT';
       }
 
       try {
-        const res = await MonAnApi.getRecommendations(selectedIds, 6);
+        const res = await MonAnApi.getSentimentRecommendations(6);
         const items = (res?.items ?? []).map(r => ({
           id: r.id ?? r.Id,
           tenMon: r.tenMon ?? r.TenMon ?? '',

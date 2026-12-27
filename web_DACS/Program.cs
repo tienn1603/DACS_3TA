@@ -66,13 +66,21 @@ builder.Services.AddScoped<IDatBanService, DatBanService>();
 builder.Services.AddScoped<IBanAnService, BanAnService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IRecommendationService, RecommendationService>();
+builder.Services.AddScoped<ReviewSentimentService>();
 
 var recBaseUrl = builder.Configuration["RecommendationApi:BaseUrl"] ?? "http://127.0.0.1:8000";
 var recTimeout = builder.Configuration.GetValue<int?>("RecommendationApi:TimeoutSeconds") ?? 25;
 builder.Services.AddHttpClient("RecommendationApi", client =>
 {
-    client.BaseAddress = new Uri(recBaseUrl);
-    client.Timeout = TimeSpan.FromSeconds(recTimeout);
+      client.BaseAddress = new Uri(recBaseUrl);
+      client.Timeout = TimeSpan.FromSeconds(recTimeout);
+  });
+
+var sentimentBaseUrl = builder.Configuration["ReviewSentimentApi:BaseUrl"] ?? "http://127.0.0.1:8001";
+builder.Services.AddHttpClient("ReviewSentimentApi", client =>
+{
+    client.BaseAddress = new Uri(sentimentBaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddControllers();
 builder.Services.AddSignalR();
