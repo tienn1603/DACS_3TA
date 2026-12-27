@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using System.Net.Http.Json;
+using web_DACS.Controllers.Api;
 using web_DACS.Data;
 using web_DACS.Services.Interfaces;
 
@@ -55,6 +56,9 @@ public class ReviewSentimentService
                 items.Add(new ScoreRequestItem { MonAnId = id, NoiDung = r.NoiDung!, SoSao = r.SoSao });
         }
         if (items.Count == 0) return new List<SentimentDishDto>();
+
+        if (!ModelStateStore.UsePhobert)
+            return await FallbackByStarAsync(items, topK);
 
         List<ScoreResultItem> scores;
         var client = _httpFactory.CreateClient("ReviewSentimentApi");

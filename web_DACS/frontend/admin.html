@@ -638,6 +638,10 @@
       </li>
 
       <li class="sidebar__section-label">Hệ thống</li>
+      <li class="sidebar__item" data-panel="model">
+        <span class="sidebar__item__icon">🤖</span>
+        Mô hình AI
+      </li>
       <li class="sidebar__item" id="sidebar-logout">
         <span class="sidebar__item__icon">🚪</span>
         Đăng xuất
@@ -813,6 +817,64 @@
       </div>
     </div>
 
+    <!-- ── Mô Hình AI Panel ──────────────────────────────── -->
+    <div class="admin-panel" id="panel-model">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap;margin-bottom:var(--space-6)">
+        <div>
+          <h2 style="font-family:var(--font-display);font-size:var(--text-2xl);font-weight:600;margin:0">Mô hình gợi ý món ăn (PhoBERT)</h2>
+          <p style="font-size:var(--text-sm);color:var(--text-muted);margin:6px 0 0">
+            Giám sát dịch vụ cảm xúc review và chế độ gợi ý đang áp dụng cho thực đơn.
+          </p>
+        </div>
+        <div style="display:flex;gap:var(--space-3);align-items:center">
+          <span class="badge" id="model-mode-badge" style="padding:6px 14px;font-size:var(--text-xs)">Đang tải...</span>
+          <button class="btn btn-ghost btn-sm" id="btn-model-toggle" disabled>Chuyển chế độ</button>
+          <button class="btn btn-ghost btn-sm" id="btn-model-refresh">Làm mới</button>
+        </div>
+      </div>
+
+      <div class="stat-cards" id="model-stats">
+        <div class="stat-card blue skeleton" style="height:120px"></div>
+        <div class="stat-card green skeleton" style="height:120px"></div>
+        <div class="stat-card orange skeleton" style="height:120px"></div>
+        <div class="stat-card red skeleton" style="height:120px"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:var(--space-6)">
+        <div class="card" style="padding:var(--space-6)">
+          <h3 style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600;margin-bottom:var(--space-5)">
+            Thông số mô hình
+          </h3>
+          <div id="model-info" style="display:flex;flex-direction:column;gap:var(--space-4);font-size:var(--text-sm)"></div>
+        </div>
+
+        <div class="card" style="padding:var(--space-6)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-5)">
+            <h3 style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600">
+              Top món gợi ý hiện tại
+            </h3>
+            <span id="model-last-updated" style="font-size:var(--text-xs);color:var(--text-muted)">—</span>
+          </div>
+          <div class="db-table-wrap" style="border:none">
+            <table class="db-table" style="font-size:var(--text-xs)">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Món ăn</th>
+                  <th>P(tích cực)</th>
+                  <th>Điểm</th>
+                  <th>Review</th>
+                </tr>
+              </thead>
+              <tbody id="model-top-dishes">
+                <tr><td colspan="5"><div class="loading-state" style="padding:var(--space-6)"><div class="spinner"></div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ── Món Ăn Panel ────────────────────────────────── -->
     <div class="admin-panel" id="panel-monan">
       <div id="monan-root"></div>
@@ -849,7 +911,7 @@
 
 <script type="module">
 import { Auth } from './js/services/authService.js';
-import api, { MonAnApi, BanAnApi, DatBanApi, DashboardApi, Toast, formatPrice, formatDate } from './js/apiClient.js';
+import api, { MonAnApi, BanAnApi, DatBanApi, DashboardApi, ModelApi, Toast, formatPrice, formatDate } from './js/apiClient.js';
   import MonAnComponent from './components/MonAnComponent.js';
   import BanAnComponent from './components/BanAnComponent.js';
   import DatBanComponent from './components/DatBanComponent.js';
@@ -871,6 +933,7 @@ import api, { MonAnApi, BanAnApi, DatBanApi, DashboardApi, Toast, formatPrice, f
     monan:     'Quản lý <span>Món ăn</span>',
     banan:     'Quản lý <span>Bàn ăn</span>',
     datban:    'Quản lý <span>Đặt bàn</span>',
+    model:     'Mô hình <span>AI</span>',
   };
 
   document.querySelectorAll('.sidebar__item[data-panel]').forEach(item => {
@@ -886,6 +949,7 @@ import api, { MonAnApi, BanAnApi, DatBanApi, DashboardApi, Toast, formatPrice, f
       if (panel === 'monan')  getMonAnComp().init();
       if (panel === 'banan')  getBanAnComp().init();
       if (panel === 'datban') getDatBanComp().init();
+      if (panel === 'model')  loadModelStatus();
     });
   });
 
@@ -896,6 +960,7 @@ import api, { MonAnApi, BanAnApi, DatBanApi, DashboardApi, Toast, formatPrice, f
     if (activeId === 'panel-monan')  getMonAnComp().reload();
     if (activeId === 'panel-banan')  getBanAnComp().reload();
     if (activeId === 'panel-datban') getDatBanComp().reload();
+    if (activeId === 'panel-model')  loadModelStatus();
     Toast.info('Đã làm mới dữ liệu');
   });
 
@@ -933,6 +998,101 @@ import api, { MonAnApi, BanAnApi, DatBanApi, DashboardApi, Toast, formatPrice, f
     if (!datBanComp) datBanComp = new DatBanComponent('#datban-root', { admin: true });
     return datBanComp;
   }
+
+  // ── Mô hình AI (Admin) ────────────────────────────────────────
+  function renderModelRow(label, value, color = 'var(--text-primary)') {
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-4)">
+        <span style="color:var(--text-muted)">${label}</span>
+        <span style="color:${color};font-weight:600;text-align:right">${value}</span>
+      </div>`;
+  }
+
+  async function loadModelStatus() {
+    try {
+      const m = await ModelApi.getStatus(6);
+      const badge = document.getElementById('model-mode-badge');
+      badge.textContent = m.usingPhobert ? '● Đang dùng PhoBERT' : '● Dự phòng theo số sao';
+      badge.style.background = m.usingPhobert ? 'rgba(46,204,138,0.14)' : 'rgba(245,166,35,0.14)';
+      badge.style.color = m.usingPhobert ? 'var(--status-available)' : 'var(--status-reserved)';
+      document.getElementById('btn-model-toggle').disabled = false;
+      document.getElementById('btn-model-toggle').textContent = m.usePhobert ? 'Tắt PhoBERT' : 'Bật PhoBERT';
+
+      const okColor = 'var(--status-available)';
+      const warnColor = 'var(--status-occupied)';
+      const pct = (v) => `${Math.round((Number(v) || 0) * 100)}%`;
+
+      document.getElementById('model-stats').innerHTML = `
+        <div class="stat-card green">
+          <div class="stat-card__icon">🤖</div>
+          <span class="stat-num stat-num--xl stat-num--success">${m.serviceOnline ? 'Online' : 'Offline'}</span>
+          <div class="stat-card__label">Dịch vụ PhoBERT</div>
+          <div style="margin-top:var(--space-3);font-size:var(--text-xs);color:var(--text-muted)">${m.device || 'offline'}${m.bestEpoch != null ? ` · epoch ${m.bestEpoch}` : ''}</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-card__icon">🎯</div>
+          <span class="stat-num stat-num--xl stat-num--white">${pct(m.metrics?.auc)}</span>
+          <div class="stat-card__label">Test ROC-AUC</div>
+          <div style="margin-top:var(--space-3);font-size:var(--text-xs);color:var(--text-muted)">Balanced Accuracy: ${pct(m.metrics?.ba)}</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-card__icon">💬</div>
+          <span class="stat-num stat-num--xl stat-num--warning">${m.totalReviews ?? 0}</span>
+          <div class="stat-card__label">Lượt đánh giá đã chấm</div>
+          <div style="margin-top:var(--space-3);font-size:var(--text-xs);color:var(--text-muted)">${(m.items || []).length} món có review</div>
+        </div>
+        <div class="stat-card ${m.usingPhobert ? 'green' : 'red'}">
+          <div class="stat-card__icon">⚙️</div>
+          <span class="stat-num stat-num--xl ${m.usingPhobert ? 'stat-num--success' : 'stat-num--danger'}">${m.usingPhobert ? 'AI' : 'Dự phòng'}</span>
+          <div class="stat-card__label">Chế độ gợi ý</div>
+          <div style="margin-top:var(--space-3);font-size:var(--text-xs);color:var(--text-muted)">${m.usePhobert ? 'Đã bật PhoBERT' : 'Đã tắt PhoBERT'}</div>
+        </div>`;
+
+      const mt = m.metrics || {};
+      document.getElementById('model-info').innerHTML = [
+        renderModelRow('Backbone', 'PhoBERT (SimCSE Vietnamese)'),
+        renderModelRow('Dữ liệu huấn luyện', 'Kaggle Food Reviews · 8:2'),
+        renderModelRow('Best epoch', m.bestEpoch ?? '—'),
+        renderModelRow('Acc / Recall', `${pct(mt.acc)} / ${pct(mt.recall)}`),
+        renderModelRow('AUC / BA (test)', `${pct(mt.auc)} / ${pct(mt.ba)}`),
+        renderModelRow('BA (val)', pct(mt.baVal)),
+        renderModelRow('Thiết bị', m.device || 'offline', m.serviceOnline ? okColor : warnColor),
+        renderModelRow('Trạng thái', m.usingPhobert ? 'Đang chấm bằng PhoBERT' : 'Đang dùng số sao dự phòng', m.usingPhobert ? okColor : warnColor),
+      ].join('');
+
+      const tbody = document.getElementById('model-top-dishes');
+      const items = m.items || [];
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state" style="padding:var(--space-6)"><p>Chưa có đánh giá nào gắn với món ăn</p></div></td></tr>';
+      } else {
+        tbody.innerHTML = items.map((x, i) => `
+          <tr>
+            <td class="db-td--id">#${i + 1}</td>
+            <td><span class="db-cell-truncate" title="${x.tenMon}">${x.tenMon}</span><span class="db-cell-muted">${x.lyDo}</span></td>
+            <td style="font-weight:600;color:var(--status-available)">${pct(x.pTichCuc)}</td>
+            <td style="font-weight:600;color:var(--text-primary)">${pct(x.diem)}</td>
+            <td>${x.soReview}</td>
+          </tr>`).join('');
+      }
+
+      document.getElementById('model-last-updated').textContent = `Cập nhật ${new Date().toLocaleTimeString('vi-VN')}`;
+    } catch (err) {
+      console.error('Model status error:', err);
+      document.getElementById('model-mode-badge').textContent = '● Không tải được';
+      Toast.error('Không thể tải trạng thái mô hình AI');
+    }
+  }
+
+  document.getElementById('btn-model-refresh').addEventListener('click', loadModelStatus);
+  document.getElementById('btn-model-toggle').addEventListener('click', async () => {
+    try {
+      const res = await ModelApi.toggle();
+      Toast.success(res.message || 'Đã cập nhật chế độ');
+      await loadModelStatus();
+    } catch (err) {
+      Toast.error(err.message || 'Không thể đổi chế độ');
+    }
+  });
 
   // ── Charts (using Canvas 2D) ────────────────────────────────
   let revenueChartInstance = null;

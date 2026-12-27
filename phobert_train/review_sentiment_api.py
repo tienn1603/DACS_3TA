@@ -58,7 +58,7 @@ def predict_positive(text: str) -> float:
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "device": str(DEVICE), "best_epoch": ckpt.get("epoch")}
+    return {"status": "ok", "device": str(DEVICE), "bestEpoch": ckpt.get("epoch")}
 
 
 @app.post("/score-reviews")

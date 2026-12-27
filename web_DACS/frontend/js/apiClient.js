@@ -175,6 +175,12 @@ export const DashboardApi = {
   getRecentBookings:   (limit) => get(`/api/Dashboard/recent-bookings?limit=${limit || 8}`),
 };
 
+// ── Mô hình AI (Admin) ─────────────────────────────────────────
+export const ModelApi = {
+  getStatus: (topK = 6) => get(`/api/Model/status?topK=${topK}`),
+  toggle:    () => post('/api/Model/toggle'),
+};
+
 // ── Utilities ────────────────────────────────────────────────
 export function getImageUrl(path, fallback = '/assets/placeholder-food.jpg') {
   if (!path) return fallback;
@@ -257,4 +263,4 @@ export const Toast = {
     success: (msg) => Toast.show(msg, 'success'),
     error: (msg) => Toast.show(msg, 'error'),
     info: (msg) => Toast.show(msg, 'info'),
-}; export default { Auth, Account: AccountApi, MonAn: MonAnApi, BanAn: BanAnApi, DatBan: DatBanApi, VNPay: VNPayApi, Dashboard: DashboardApi, Toast, getImageUrl, formatPrice, formatDate };
+}; export default { Auth, Account: AccountApi, MonAn: MonAnApi, BanAn: BanAnApi, DatBan: DatBanApi, VNPay: VNPayApi, Dashboard: DashboardApi, Model: ModelApi, Toast, getImageUrl, formatPrice, formatDate };
