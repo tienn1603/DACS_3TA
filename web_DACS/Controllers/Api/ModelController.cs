@@ -92,10 +92,10 @@ public static class ModelStateStore
 
     public static readonly object TestMetrics = new
     {
-        acc = 0.9488,
-        auc = 0.9633,
-        recall = 0.9729,
-        ba = 0.9227,
-        baVal = 0.9164
+        acc = 0.9214,
+        auc = 0.9436,
+        recall = 0.9642,
+        ba = 0.8801,
+        baVal = 0.8811
     };
 }

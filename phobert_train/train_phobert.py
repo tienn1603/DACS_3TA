@@ -78,7 +78,11 @@ print(f"Seed              : {SEED}")
 def chuan_hoa(text: str) -> str:
     text = str(text).replace("\n", " ").replace("\r", " ")
     text = re.sub(r"\s+", " ", text).strip()
-    return text
+    return text.lower()
+
+
+def khoa_trung(text: str) -> str:
+    return re.sub(r"\s+", " ", str(text).strip().lower())
 
 
 def doc_du_lieu():
@@ -95,6 +99,11 @@ def doc_du_lieu():
     df[LABEL_COL] = pd.to_numeric(df[LABEL_COL], errors="coerce")
     df = df.dropna(subset=[TEXT_COL, LABEL_COL])
     df[LABEL_COL] = df[LABEL_COL].astype(int)
+    # Khu trùng giữa train/val/test: bo comment co nhan xung dot, giu 1 ban cho comment trung cung nhan
+    key = df[TEXT_COL].map(khoa_trung)
+    df["_khoa"] = key
+    xung_dot = df.groupby("_khoa")[LABEL_COL].transform("nunique") > 1
+    df = df[~xung_dot].drop_duplicates(subset=["_khoa"]).drop(columns="_khoa")
     return df.reset_index(drop=True)
 
 
