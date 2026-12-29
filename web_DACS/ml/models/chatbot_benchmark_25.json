@@ -1,0 +1,913 @@
+{
+  "total_cases": 25,
+  "passed_cases": 24,
+  "accuracy": 0.96,
+  "cases": [
+    {
+      "id": 1,
+      "prompt": "đề xuất cho tôi một bàn ăn khoảng 6 người với đầy đủ các món ăn, đồ uống, tráng miệng với chi phí khoảng tầm 3000k",
+      "parser_source": "fallback_rule",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": 6,
+        "ngan_sach_tong": 3000000,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "trang_mieng"
+        ],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": true,
+        "can_do_uong": true,
+        "can_trang_mieng": true,
+        "kieu_goi_y": "ban_day_du",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 9,
+      "selected_dishes": [
+        "Gỏi Xoài Khô Cá Sặc x1",
+        "Tôm Hùm Nướng Phô Mai x1",
+        "Tôm Sú Hấp Nước Dừa x2",
+        "Cua Rang Me x1",
+        "Lẩu Thái Tomyum Hải Sản x2",
+        "Trái Cây Tươi Theo Mùa x1",
+        "Bánh Flan Caramel x3",
+        "Nước Cam Ép Tươi x3",
+        "Trà Đào Cam Sả x3"
+      ],
+      "tong_tien": 2885000
+    },
+    {
+      "id": 2,
+      "prompt": "gợi ý cho tôi các món tráng miệng phù hợp với các món ăn bạn đã gợi ý",
+      "parser_source": "gemini:gemini-3.5-flash-lite",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": 6,
+        "ngan_sach_tong": 3000000,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "trang_mieng"
+        ],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": false,
+        "can_do_uong": false,
+        "can_trang_mieng": true,
+        "kieu_goi_y": "theo_nhom_cu_the",
+        "ngu_canh_mon_truoc": [
+          23,
+          1,
+          14,
+          2,
+          20
+        ]
+      },
+      "selected_count": 3,
+      "selected_dishes": [
+        "Trái Cây Tươi Theo Mùa x1",
+        "Panna Cotta Chanh Dây x2",
+        "Bánh Flan Caramel x1"
+      ],
+      "tong_tien": 250000
+    },
+    {
+      "id": 3,
+      "prompt": "thêm đồ uống giải khát hợp với bàn 6 người vừa rồi nhé",
+      "parser_source": "gemini:gemini-3.5-flash-lite",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": 6,
+        "ngan_sach_tong": 3000000,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "nuoc_ep_tra",
+          "do_uong_co_ga"
+        ],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": false,
+        "can_do_uong": true,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "theo_nhom_cu_the",
+        "ngu_canh_mon_truoc": [
+          1,
+          2,
+          20
+        ]
+      },
+      "selected_count": 3,
+      "selected_dishes": [
+        "Nước Cam Ép Tươi x2",
+        "Trà Đào Cam Sả x2",
+        "Nước Ép Dưa Hấu x2"
+      ],
+      "tong_tien": 260000
+    },
+    {
+      "id": 4,
+      "prompt": "mình muốn tìm món hải sản nướng cay cay để nhậu với bia",
+      "parser_source": "gemini:gemini-3.5-flash-lite",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": null,
+        "ngan_sach_tong": null,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [
+          "cay",
+          "dam_da"
+        ],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "hai_san_nuong",
+          "bia"
+        ],
+        "nguyen_lieu_yeu_thich": [
+          "bia"
+        ],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": true,
+        "can_do_uong": true,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "goi_y_chung",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 4,
+      "selected_dishes": [
+        "Bia Heineken x1",
+        "Bia Tiger x1",
+        "Mực Nướng Sa Tế x1",
+        "Nước Cam Ép Tươi x1"
+      ],
+      "tong_tien": 320000
+    },
+    {
+      "id": 5,
+      "prompt": "có món nào ngon mà giá dưới 200k một món không shop",
+      "parser_source": "fallback_rule",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": null,
+        "ngan_sach_tong": null,
+        "gia_toi_da_moi_mon": 200000,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": true,
+        "can_do_uong": false,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "goi_y_chung",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 4,
+      "selected_dishes": [
+        "Khoai Tây Chiên Bơ Tỏi x1",
+        "Bánh Mì Bơ Tỏi x1",
+        "Hàu Nướng Phô Mai x1",
+        "Nghêu Hấp Sả x1"
+      ],
+      "tong_tien": 385000
+    },
+    {
+      "id": 6,
+      "prompt": "lên thực đơn gia đình 4 người không ăn cay, ngân sách 1 triệu 5",
+      "parser_source": "gemini:gemini-3.5-flash-lite",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": 4,
+        "ngan_sach_tong": 1500000,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [
+          "cay"
+        ],
+        "nhom_mon_yeu_thich": [],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": true,
+        "can_do_uong": true,
+        "can_trang_mieng": true,
+        "kieu_goi_y": "ban_day_du",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 8,
+      "selected_dishes": [
+        "Gỏi Xoài Khô Cá Sặc x2",
+        "Tôm Hùm Nướng Phô Mai x1",
+        "Tôm Sú Hấp Nước Dừa x1",
+        "Hàu Nướng Phô Mai x1",
+        "Trái Cây Tươi Theo Mùa x1",
+        "Bánh Flan Caramel x1",
+        "Nước Cam Ép Tươi x2",
+        "Trà Đào Cam Sả x2"
+      ],
+      "tong_tien": 1450000
+    },
+    {
+      "id": 7,
+      "prompt": "mình bị dị ứng tôm, gợi ý các món hấp thanh đạm giúp mình",
+      "parser_source": "fallback_rule",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": null,
+        "ngan_sach_tong": null,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [
+          "thanh"
+        ],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "hai_san_hap"
+        ],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [
+          "tom"
+        ],
+        "can_mon_chinh": true,
+        "can_do_uong": false,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "goi_y_chung",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 4,
+      "selected_dishes": [
+        "Nghêu Hấp Sả x1",
+        "Cá Mú Hấp Xì Dầu x1",
+        "Ghẹ Hấp Bia x1",
+        "Salad Cá Ngừ Dầu Giấm x1"
+      ],
+      "tong_tien": 1000000
+    },
+    {
+      "id": 8,
+      "prompt": "xin chào, quán mình mở cửa tới mấy giờ và địa chỉ ở đâu vậy?",
+      "parser_source": "fallback_rule",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": false,
+        "so_nguoi": null,
+        "ngan_sach_tong": null,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": true,
+        "can_do_uong": false,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "goi_y_chung",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 0,
+      "selected_dishes": [],
+      "tong_tien": 0
+    },
+    {
+      "id": 9,
+      "prompt": "tối nay đi 2 người muốn ăn tôm hùm hoặc bào ngư béo ngậy kèm nước ép",
+      "parser_source": "fallback_rule",
+      "passed": false,
+      "errors": [
+        "can_mon_chinh: expected=True actual=False"
+      ],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": 2,
+        "ngan_sach_tong": null,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [
+          "beo"
+        ],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "nuoc_ep_tra"
+        ],
+        "nguyen_lieu_yeu_thich": [
+          "tom_hum",
+          "tom",
+          "bao_ngu"
+        ],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": false,
+        "can_do_uong": true,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "theo_nhom_cu_the",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 3,
+      "selected_dishes": [
+        "Nước Cam Ép Tươi x1",
+        "Trà Đào Cam Sả x1",
+        "Nước Ép Dưa Hấu x1"
+      ],
+      "tong_tien": 130000
+    },
+    {
+      "id": 10,
+      "prompt": "nhóm 8 người muốn ăn lẩu hải sản chua cay, thêm bia và trái cây tráng miệng tầm 4 triệu",
+      "parser_source": "gemini:gemini-3.5-flash-lite",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": 8,
+        "ngan_sach_tong": 4000000,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [
+          "chua_cay"
+        ],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "lau_hai_san",
+          "bia",
+          "trang_mieng"
+        ],
+        "nguyen_lieu_yeu_thich": [
+          "trai_cay"
+        ],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": true,
+        "can_do_uong": true,
+        "can_trang_mieng": true,
+        "kieu_goi_y": "ban_day_du",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 10,
+      "selected_dishes": [
+        "Lẩu Thái Tomyum Hải Sản x2",
+        "Gỏi Xoài Khô Cá Sặc x1",
+        "Tôm Hùm Nướng Phô Mai x1",
+        "Tôm Sú Hấp Nước Dừa x2",
+        "Cua Rang Me x2",
+        "Cơm Chiên Hải Sản x1",
+        "Trái Cây Tươi Theo Mùa x2",
+        "Bánh Flan Caramel x2",
+        "Nước Cam Ép Tươi x4",
+        "Nước Ép Dưa Hấu x4"
+      ],
+      "tong_tien": 3480000
+    },
+    {
+      "id": 11,
+      "prompt": "quán có những loại nước uống nào ngon giới thiệu mình với",
+      "parser_source": "gemini:gemini-3.5-flash-lite",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": null,
+        "ngan_sach_tong": null,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "nuoc_ep_tra",
+          "do_uong_co_ga",
+          "bia",
+          "do_uong_tinh_khiet"
+        ],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": false,
+        "can_do_uong": true,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "theo_nhom_cu_the",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 3,
+      "selected_dishes": [
+        "Bia Heineken x1",
+        "Bia Tiger x1",
+        "Nước Cam Ép Tươi x1"
+      ],
+      "tong_tien": 100000
+    },
+    {
+      "id": 12,
+      "prompt": "gợi ý mấy món tráng miệng ngọt dịu sau bữa ăn",
+      "parser_source": "gemini:gemini-3.5-flash-lite",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": null,
+        "ngan_sach_tong": null,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [
+          "thanh",
+          "ngot"
+        ],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "trang_mieng"
+        ],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": false,
+        "can_do_uong": false,
+        "can_trang_mieng": true,
+        "kieu_goi_y": "theo_nhom_cu_the",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 3,
+      "selected_dishes": [
+        "Bánh Flan Caramel x1",
+        "Trái Cây Tươi Theo Mùa x1",
+        "Panna Cotta Chanh Dây x1"
+      ],
+      "tong_tien": 190000
+    },
+    {
+      "id": 13,
+      "prompt": "mình kiêng cua và ghẹ, muốn tìm món mực hoặc bạch tuộc nướng",
+      "parser_source": "gemini:gemini-3.5-flash-lite",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": null,
+        "ngan_sach_tong": null,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "hai_san_nuong"
+        ],
+        "nguyen_lieu_yeu_thich": [
+          "muc",
+          "bach_tuoc"
+        ],
+        "nguyen_lieu_kieng": [
+          "cua",
+          "ghe"
+        ],
+        "can_mon_chinh": true,
+        "can_do_uong": false,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "goi_y_chung",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 4,
+      "selected_dishes": [
+        "Mực Nướng Sa Tế x1",
+        "Bạch Tuộc Nướng Muối Ớt x1",
+        "Hàu Nướng Phô Mai x1",
+        "Tôm Hùm Nướng Phô Mai x1"
+      ],
+      "tong_tien": 1045000
+    },
+    {
+      "id": 14,
+      "prompt": "tìm giúp mình món khai vị gỏi hoặc salad nhẹ bụng dưới 150k",
+      "parser_source": "gemini:gemini-3.5-flash-lite",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": null,
+        "ngan_sach_tong": null,
+        "gia_toi_da_moi_mon": 150000,
+        "vi_yeu_thich": [
+          "thanh"
+        ],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "khai_vi_goi"
+        ],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": true,
+        "can_do_uong": false,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "theo_nhom_cu_the",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 4,
+      "selected_dishes": [
+        "Salad Cá Ngừ Dầu Giấm x1",
+        "Gỏi Xoài Khô Cá Sặc x1",
+        "Nghêu Hấp Sả x1",
+        "Khoai Tây Chiên Bơ Tỏi x1"
+      ],
+      "tong_tien": 400000
+    },
+    {
+      "id": 15,
+      "prompt": "bàn 5 người ngân sách tiết kiệm khoảng 1200k gồm cả món ăn và nước ngọt",
+      "parser_source": "gemini:gemini-3.5-flash-lite",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": 5,
+        "ngan_sach_tong": 1200000,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": true,
+        "can_do_uong": true,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "ban_day_du",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 6,
+      "selected_dishes": [
+        "Gỏi Xoài Khô Cá Sặc x1",
+        "Tôm Hùm Nướng Phô Mai x1",
+        "Tôm Sú Hấp Nước Dừa x1",
+        "Bánh Mì Bơ Tỏi x1",
+        "Nước Cam Ép Tươi x2",
+        "Trà Đào Cam Sả x3"
+      ],
+      "tong_tien": 1115000
+    },
+    {
+      "id": 16,
+      "prompt": "có món sashimi hay cá hấp nào tươi thanh không quán?",
+      "parser_source": "fallback_rule",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": null,
+        "ngan_sach_tong": null,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [
+          "thanh"
+        ],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "hai_san_hap",
+          "hai_san_song"
+        ],
+        "nguyen_lieu_yeu_thich": [
+          "ca"
+        ],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": true,
+        "can_do_uong": false,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "goi_y_chung",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 4,
+      "selected_dishes": [
+        "Cá Mú Hấp Xì Dầu x1",
+        "Sashimi Hải Sản Tươi x1",
+        "Tôm Sú Hấp Nước Dừa x1",
+        "Nghêu Hấp Sả x1"
+      ],
+      "tong_tien": 1185000
+    },
+    {
+      "id": 17,
+      "prompt": "gợi ý món cơm chiên hoặc miến xào ăn cho chắc bụng",
+      "parser_source": "fallback_rule",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": null,
+        "ngan_sach_tong": null,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "hai_san_xao_rang",
+          "mon_phu"
+        ],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": true,
+        "can_do_uong": false,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "goi_y_chung",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 4,
+      "selected_dishes": [
+        "Khoai Tây Chiên Bơ Tỏi x1",
+        "Bánh Mì Bơ Tỏi x1",
+        "Cua Rang Me x1",
+        "Cơm Chiên Hải Sản x1"
+      ],
+      "tong_tien": 595000
+    },
+    {
+      "id": 18,
+      "prompt": "mình không thích đồ béo phô mai, gợi ý món ốc hoặc nghêu nhé",
+      "parser_source": "gemini:gemini-3.5-flash-lite",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": null,
+        "ngan_sach_tong": null,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [
+          "beo"
+        ],
+        "nhom_mon_yeu_thich": [],
+        "nguyen_lieu_yeu_thich": [
+          "oc",
+          "ngheu"
+        ],
+        "nguyen_lieu_kieng": [
+          "pho_mai"
+        ],
+        "can_mon_chinh": true,
+        "can_do_uong": false,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "goi_y_chung",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 4,
+      "selected_dishes": [
+        "Nghêu Hấp Sả x1",
+        "Ốc Hương Rang Muối Ớt x1",
+        "Tôm Sú Hấp Nước Dừa x1",
+        "Mực Nướng Sa Tế x1"
+      ],
+      "tong_tien": 855000
+    },
+    {
+      "id": 19,
+      "prompt": "bàn tiệc 10 người đầy đủ khai vị, hải sản, lẩu, bia và tráng miệng khoảng 5 triệu",
+      "parser_source": "gemini:gemini-3.5-flash-lite",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": 10,
+        "ngan_sach_tong": 5000000,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "khai_vi_goi",
+          "hai_san_nuong",
+          "hai_san_hap",
+          "lau_hai_san",
+          "bia",
+          "trang_mieng"
+        ],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": true,
+        "can_do_uong": true,
+        "can_trang_mieng": true,
+        "kieu_goi_y": "ban_day_du",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 10,
+      "selected_dishes": [
+        "Gỏi Xoài Khô Cá Sặc x1",
+        "Tôm Hùm Nướng Phô Mai x3",
+        "Tôm Sú Hấp Nước Dừa x2",
+        "Lẩu Thái Tomyum Hải Sản x3",
+        "Cua Rang Me x1",
+        "Cơm Chiên Hải Sản x1",
+        "Trái Cây Tươi Theo Mùa x2",
+        "Bánh Flan Caramel x4",
+        "Bia Heineken x5",
+        "Bia Tiger x5"
+      ],
+      "tong_tien": 4515000
+    },
+    {
+      "id": 20,
+      "prompt": "cảm ơn bạn nhiều nha!",
+      "parser_source": "fallback_rule",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": false,
+        "so_nguoi": null,
+        "ngan_sach_tong": null,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": true,
+        "can_do_uong": false,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "goi_y_chung",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 0,
+      "selected_dishes": [],
+      "tong_tien": 0
+    },
+    {
+      "id": 21,
+      "prompt": "món hàu nướng hoặc sò điệp nướng mỡ hành giá dưới 200 nghìn",
+      "parser_source": "gemini:gemini-3.5-flash-lite",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": null,
+        "ngan_sach_tong": null,
+        "gia_toi_da_moi_mon": 200000,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "hai_san_nuong"
+        ],
+        "nguyen_lieu_yeu_thich": [
+          "hau",
+          "so_diep"
+        ],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": true,
+        "can_do_uong": false,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "goi_y_chung",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 4,
+      "selected_dishes": [
+        "Hàu Nướng Phô Mai x1",
+        "Sò Điệp Nướng Mỡ Hành x1",
+        "Bạch Tuộc Nướng Muối Ớt x1",
+        "Khoai Tây Chiên Bơ Tỏi x1"
+      ],
+      "tong_tien": 600000
+    },
+    {
+      "id": 22,
+      "prompt": "tư vấn set ăn tối 3 người đủ món chính và trà đào tầm 900k",
+      "parser_source": "fallback_rule",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": 3,
+        "ngan_sach_tong": 900000,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "nuoc_ep_tra"
+        ],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": true,
+        "can_do_uong": true,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "ban_day_du",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 5,
+      "selected_dishes": [
+        "Gỏi Xoài Khô Cá Sặc x1",
+        "Mực Nướng Sa Tế x1",
+        "Tôm Sú Hấp Nước Dừa x1",
+        "Bánh Mì Bơ Tỏi x1",
+        "Nước Cam Ép Tươi x3"
+      ],
+      "tong_tien": 795000
+    },
+    {
+      "id": 23,
+      "prompt": "mình bị dị ứng cá, đừng gợi ý món nào có cá nha, thích ăn cay",
+      "parser_source": "fallback_rule",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": null,
+        "ngan_sach_tong": null,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [
+          "cay"
+        ],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [],
+        "nguyen_lieu_yeu_thich": [
+          "ca"
+        ],
+        "nguyen_lieu_kieng": [
+          "ca"
+        ],
+        "can_mon_chinh": true,
+        "can_do_uong": false,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "goi_y_chung",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 4,
+      "selected_dishes": [
+        "Mực Nướng Sa Tế x1",
+        "Cua Rang Me x1",
+        "Bạch Tuộc Nướng Muối Ớt x1",
+        "Ốc Hương Rang Muối Ớt x1"
+      ],
+      "tong_tien": 1025000
+    },
+    {
+      "id": 24,
+      "prompt": "chỉ gợi ý bia cho bàn nhậu thôi nhé",
+      "parser_source": "fallback_rule",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": null,
+        "ngan_sach_tong": null,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "bia"
+        ],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": false,
+        "can_do_uong": true,
+        "can_trang_mieng": false,
+        "kieu_goi_y": "theo_nhom_cu_the",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 3,
+      "selected_dishes": [
+        "Bia Heineken x1",
+        "Bia Tiger x1",
+        "Nước Cam Ép Tươi x1"
+      ],
+      "tong_tien": 100000
+    },
+    {
+      "id": 25,
+      "prompt": "đặt bàn 6 người ăn hải sản hấp và lẩu, không uống bia chỉ uống trà hoặc nước trái cây, ngân sách 2tr5",
+      "parser_source": "fallback_rule",
+      "passed": true,
+      "errors": [],
+      "parsed_intent": {
+        "la_hoi_mon": true,
+        "so_nguoi": 6,
+        "ngan_sach_tong": 2500000,
+        "gia_toi_da_moi_mon": null,
+        "vi_yeu_thich": [],
+        "vi_khong_thich": [],
+        "nhom_mon_yeu_thich": [
+          "lau_hai_san",
+          "hai_san_hap",
+          "trang_mieng",
+          "bia",
+          "nuoc_ep_tra"
+        ],
+        "nguyen_lieu_yeu_thich": [],
+        "nguyen_lieu_kieng": [],
+        "can_mon_chinh": true,
+        "can_do_uong": true,
+        "can_trang_mieng": true,
+        "kieu_goi_y": "ban_day_du",
+        "ngu_canh_mon_truoc": []
+      },
+      "selected_count": 9,
+      "selected_dishes": [
+        "Tôm Sú Hấp Nước Dừa x2",
+        "Lẩu Thái Tomyum Hải Sản x1",
+        "Gỏi Xoài Khô Cá Sặc x1",
+        "Tôm Hùm Nướng Phô Mai x1",
+        "Cua Rang Me x1",
+        "Trái Cây Tươi Theo Mùa x1",
+        "Bánh Flan Caramel x3",
+        "Nước Cam Ép Tươi x3",
+        "Trà Đào Cam Sả x3"
+      ],
+      "tong_tien": 2425000
+    }
+  ]
+}

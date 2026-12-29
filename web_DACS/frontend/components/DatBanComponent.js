@@ -4,7 +4,7 @@
 //  Depends on: ../js/apiClient.js, shared.css
 // ============================================================
 
-import { DatBanApi, MonAnApi, formatDate, formatPrice, Toast, getImageUrl } from '../js/apiClient.js';
+import { DatBanApi, MonAnApi, formatDate, formatPrice, Toast, getImageUrl, VIETQR_CONFIG, buildVietQrUrl } from '../js/apiClient.js';
 
 export default class DatBanComponent {
   constructor(container, options = {}) {
@@ -153,9 +153,10 @@ export default class DatBanComponent {
           actions = `
             <button class="btn btn-primary btn-sm" data-action="confirm" data-id="${r.id}">✓</button>
             <button class="btn btn-danger btn-sm" data-action="cancel-admin" data-id="${r.id}">Hủy</button>`;
-        } else if (r.trangThai === 1) {
+        } else if (r.trangThai === 1 || r.trangThai === 2) {
           actions = `
-            <button class="btn btn-success btn-sm" data-action="pay" data-id="${r.id}">TT</button>
+            <button class="btn btn-outline btn-sm" data-action="add-dishes" data-id="${r.id}" title="Đặt thêm món">+ Món</button>
+            <button class="btn btn-success btn-sm" data-action="pay" data-id="${r.id}" title="Hiện mã QR & Thanh toán">💳 Thanh toán</button>
             <button class="btn btn-danger btn-sm" data-action="cancel-admin" data-id="${r.id}">Hủy</button>`;
         } else if (r.trangThai === 4) {
           actions = '—';
@@ -196,8 +197,9 @@ export default class DatBanComponent {
         const item  = this.items.find(r => r.id === id);
         const action = btn.dataset.action;
         if (action === 'confirm')       this._confirmBooking(item);
-        if (action === 'pay')          this._openPaymentModal(item.id);
-        if (action === 'cancel')       this._confirmCancel(item);
+        if (action === 'add-dishes')    this._openAddDishesModal(item);
+        if (action === 'pay')           this._openPaymentModal(item.id);
+        if (action === 'cancel')        this._confirmCancel(item);
         if (action === 'cancel-admin') this._confirmCancelAdmin(item);
         if (action === 'detail')       window.location.href = `reservation-detail.html?id=${id}`;
       });
@@ -249,12 +251,8 @@ export default class DatBanComponent {
     const total = (item.chiTietDatMons || []).reduce((s, ct) => s + (ct.soLuong * ct.gia), 0);
     const addInfo = `Thanh toan don ${item.id}`;
     const amount = Math.round(total);
-    const vq = DatBanComponent.VIETQR;
-    const qrUrl = [
-      'https://img.vietqr.io/image',
-      `${vq.BANK_ID}-${vq.ACCOUNT_NO}-${vq.TEMPLATE}.png`,
-      `?amount=${amount}&addInfo=${encodeURIComponent(addInfo)}&accountName=${encodeURIComponent(vq.ACCOUNT_NAME)}`,
-    ].join('/');
+    const vq = VIETQR_CONFIG;
+    const qrUrl = buildVietQrUrl(amount, addInfo);
 
     const statusConfig = {
       0:   { label: 'Chờ xác nhận' },
@@ -338,7 +336,7 @@ export default class DatBanComponent {
               <img class="db-pm-qr-img" id="db-pm-qr-img" src="${qrUrl}" alt="VietQR" />
               <div class="db-pm-qr-amount">${formatPrice(amount)}</div>
               <div class="db-pm-qr-bank">
-                <div class="db-pm-qr-bank-row"><span>Ngân hàng</span><span>MB Bank — 970422</span></div>
+                <div class="db-pm-qr-bank-row"><span>Ngân hàng</span><span>${vq.BANK_NAME} — ${vq.BANK_ID}</span></div>
                 <div class="db-pm-qr-bank-row"><span>STK</span><span>${vq.ACCOUNT_NO}</span></div>
                 <div class="db-pm-qr-bank-row"><span>Tên</span><span>${vq.ACCOUNT_NAME}</span></div>
                 <div class="db-pm-qr-bank-row"><span>Nội dung</span><span>${addInfo}</span></div>
@@ -426,13 +424,8 @@ export default class DatBanComponent {
     if (piTotal) piTotal.textContent = `TỔNG CỘNG: ${formatPrice(total)}`;
 
     // Generate VietQR for print invoice
-    const vq = DatBanComponent.VIETQR;
     const addInfo = `Thanh toan don ${item.id}`;
-    const qrUrl = [
-      'https://img.vietqr.io/image',
-      `${vq.BANK_ID}-${vq.ACCOUNT_NO}-${vq.TEMPLATE}.png`,
-      `?amount=${Math.round(total)}&addInfo=${encodeURIComponent(addInfo)}&accountName=${encodeURIComponent(vq.ACCOUNT_NAME)}`,
-    ].join('/');
+    const qrUrl = buildVietQrUrl(total, addInfo);
 
     const piQrSection = el('pi-qr-section');
     if (piQrSection) {
@@ -441,18 +434,6 @@ export default class DatBanComponent {
       const piQrAmount = el('pi-qr-amount');
       if (piQrImg) piQrImg.src = qrUrl;
       if (piQrAmount) piQrAmount.textContent = formatPrice(total);
-    }
-  }
-
-  // ── Actions ─────────────────────────────────────────────────
-  async _confirmBooking(item) {
-    if (!confirm(`Xác nhận đơn đặt bàn #${item.id}?`)) return;
-    try {
-      await DatBanApi.confirmBooking(item.id);
-      Toast.success('Đã xác nhận đặt bàn');
-      await this._loadItems();
-    } catch (err) {
-      Toast.error(err.message || 'Lỗi xác nhận');
     }
   }
 

@@ -1,0 +1,24 @@
+{
+  "chuan_hoa": "chữ thường, strip, gộp khoảng trắng",
+  "so_review_test": 2583,
+  "so_test_trung_train_val": 0,
+  "ti_le_test_trung": 0.0,
+  "so_comment_trung_nhung_khac_nhan": 0,
+  "vi_du_trung_khac_nhan": [],
+  "nhom_trung": null,
+  "nhom_khong_trung": {
+    "support": 2583,
+    "so_mau_tieu_cuc": 592,
+    "so_mau_tich_cuc": 1991,
+    "acc": 0.9214,
+    "auc": 0.9436,
+    "pr_auc": 0.9715,
+    "recall": 0.9642,
+    "specificity": 0.796,
+    "ba": 0.8801,
+    "tp": 1857,
+    "fp": 134,
+    "fn": 69,
+    "tn": 523
+  }
+}

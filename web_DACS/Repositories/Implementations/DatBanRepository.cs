@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using web_DACS.Data;
 using web_DACS.Models;
@@ -69,7 +69,7 @@ namespace web_DACS.Repositories.Implementations
                 var ban = await _context.BanAns.FindAsync(datBan.BanAnId);
                 if (ban == null || ban.TrangThai != 0)
                 {
-                    throw new Exception("Bàn đã có người khác đặt hoặc không tồn tại.");
+                    throw new InvalidOperationException("Bàn đã có người khác đặt hoặc không tồn tại.");
                 }
 
                 // 2. Đổi trạng thái bàn thành 2 (Đã đặt)

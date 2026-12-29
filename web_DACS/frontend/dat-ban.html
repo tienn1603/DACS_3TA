@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đặt bàn trực tuyến — Nhà hàng Hải sản 3TA</title>
+  <link rel="stylesheet" href="css/shared.css" />
+  <style>
+    .booking-page {
+      padding: calc(var(--navbar-height) + var(--space-10)) 0 var(--space-16);
+    }
+    .section-kicker {
+      font-size: var(--text-xs); letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--accent-primary); font-weight: 600; margin-bottom: var(--space-2);
+    }
+    .section-title {
+      font-family: var(--font-display); font-size: clamp(2rem, 3.8vw, 2.8rem);
+      font-weight: 400; line-height: 1.15; color: var(--text-primary);
+    }
+    .section-title em { font-style: italic; color: var(--accent-primary); }
+
+    /* Mode Selector Cards */
+    .mode-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+    .mode-card {
+      background: var(--bg-card); border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-lg); padding: var(--space-5);
+      cursor: pointer; transition: all var(--transition-base);
+      display: flex; align-items: flex-start; gap: var(--space-4);
+      box-shadow: var(--shadow-sm);
+    }
+    .mode-card:hover { border-color: var(--border-active); }
+    .mode-card.active {
+      border-color: var(--accent-primary);
+      background: linear-gradient(135deg, rgba(255, 61, 0, 0.08), rgba(229, 57, 42, 0.03));
+      box-shadow: 0 10px 28px rgba(229, 57, 42, 0.12);
+    }
+    .mode-radio {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid var(--border-active); flex-shrink: 0; margin-top: 2px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mode-card.active .mode-radio { border-color: var(--accent-primary); }
+    .mode-card.active .mode-radio::after {
+      content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--accent-primary);
+    }
+
+    /* 2-column Booking Layout */
+    .booking-layout {
+      display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--space-8); align-items: start;
+    }
+    .panel-card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl); padding: var(--space-7, 28px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Interactive Table Grid */
+    .table-legend {
+      display: flex; gap: var(--space-5); flex-wrap: wrap;
+      font-size: var(--text-xs); color: var(--text-muted); margin-bottom: var(--space-5);
+    }
+    .table-legend__item { display: flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+    .seat-filters { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-5); }
+    .seat-chip {
+      font-size: var(--text-xs); padding: 6px 14px; border-radius: var(--radius-full); cursor: pointer;
+      border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+    .seat-chip:hover { border-color: var(--border-active); color: var(--text-primary); }
+    .seat-chip.active {
+      border-color: var(--accent-primary); background: rgba(255, 61, 0, 0.10); color: var(--accent-primary); font-weight: 600;
+    }
+
+    .table-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: var(--space-3);
+    }
+    .table-slot {
+      aspect-ratio: auto;
+      position: relative; padding: var(--space-4) var(--space-3);
+      border-radius: var(--radius-md); border: 1.5px solid rgba(0, 177, 79, 0.28);
+      background: rgba(0, 177, 79, 0.06); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      transition: all var(--transition-fast);
+    }
+    .table-slot:hover:not(.occupied) {
+      border-color: var(--accent-primary); background: rgba(255, 61, 0, 0.08); transform: translateY(-2px);
+    }
+    .table-slot__num { font-family: var(--font-body); font-weight: 700; font-size: var(--text-base); color: var(--text-primary); }
+    .table-slot__cap { font-size: 11px; color: var(--status-available); font-weight: 500; }
+
+    .table-slot.selected {
+      background: linear-gradient(135deg, var(--color-teal), var(--color-wave)) !important;
+      border-color: var(--color-wave) !important;
+      box-shadow: 0 6px 18px rgba(229, 57, 42, 0.28);
+      transform: translateY(-2px);
+    }
+    .table-slot.selected .table-slot__num,
+    .table-slot.selected .table-slot__cap {
+      color: #ffffff !important;
+    }
+
+    .table-slot.occupied {
+      background: rgba(220, 38, 38, 0.07) !important;
+      border-color: rgba(220, 38, 38, 0.25) !important;
+      cursor: not-allowed; opacity: 0.72;
+    }
+    .table-slot.occupied::after { content: none; }
+    .table-slot.occupied::before { content: none; }
+    .table-slot.occupied .table-slot__num { color: var(--text-muted); }
+    .table-slot.occupied .table-slot__cap { color: var(--status-occupied); }
+
+    /* Pre-order Dishes Box */
+    .selected-dishes-box {
+      margin-top: var(--space-6); padding-top: var(--space-5);
+      border-top: 1px solid var(--border-subtle);
+    }
+    .mini-dish-row {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+      padding: var(--space-2) 0; border-bottom: 1px dashed var(--border-subtle); font-size: var(--text-sm);
+    }
+
+    @media (max-width: 920px) {
+      .booking-layout, .mode-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main class="booking-page">
+    <div class="container">
+      <div style="margin-bottom:var(--space-6)">
+        <div class="wave-divider"></div>
+        <div class="section-kicker">Đặt chỗ nhanh chóng</div>
+        <h1 class="section-title">Đặt bàn <em>trực tuyến</em></h1>
+        <p style="color:var(--text-muted);font-size:var(--text-sm);margin-top:6px">
+          Chọn hình thức đặt bàn linh hoạt: chỉ giữ chỗ trước rồi gọi món tại quán, hoặc đặt kèm các món bạn đã chọn
+        </p>
+      </div>
+
+      <!-- Bước 1: Chọn hình thức đặt bàn -->
+      <div class="mode-grid" id="booking-mode-selector">
+        <div class="mode-card" data-mode="seat-only">
+          <div class="mode-radio"></div>
+          <div>
+            <div style="font-weight:600;color:var(--text-primary);font-size:var(--text-base)">🪑 Chỉ đặt giữ chỗ (Không chọn món trước)</div>
+            <p style="font-size:var(--text-xs);color:var(--text-muted);margin-top:4px;line-height:1.5">
+              Nhà hàng giữ bàn trống đúng khung giờ của bạn. Khi đến quán bạn sẽ xem thực đơn và gọi món trực tiếp.
+            </p>
+          </div>
+        </div>
+        <div class="mode-card" data-mode="dishes">
+          <div class="mode-radio"></div>
+          <div>
+            <div style="font-weight:600;color:var(--text-primary);font-size:var(--text-base)">🦞 Đặt bàn kèm món đã chọn</div>
+            <p style="font-size:var(--text-xs);color:var(--text-muted);margin-top:4px;line-height:1.5">
+              Gửi kèm danh sách món trong giỏ để bếp chuẩn bị sẵn hải sản tươi, rút ngắn thời gian chờ khi bạn tới.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="booking-layout">
+        <!-- Cột trái: Sơ đồ bàn Realtime -->
+        <div class="panel-card">
+          <div class="flex items-center justify-between" style="flex-wrap:wrap;gap:var(--space-3);margin-bottom:var(--space-4)">
+            <h2 style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:600;color:var(--text-primary)">1. Chọn bàn trên sơ đồ</h2>
+            <span style="font-size:var(--text-xs);color:var(--status-available);display:inline-flex;align-items:center;gap:6px;font-weight:600">
+              <span style="width:7px;height:7px;border-radius:50%;background:var(--status-available);display:inline-block"></span>
+              Realtime
+            </span>
+          </div>
+
+          <div class="seat-filters" id="seat-filters">
+            <button class="seat-chip active" data-seat="all" type="button">Tất cả bàn</button>
+            <button class="seat-chip" data-seat="2" type="button">Bàn 2 người</button>
+            <button class="seat-chip" data-seat="4" type="button">Bàn 4 người</button>
+            <button class="seat-chip" data-seat="6" type="button">Bàn 6+ người</button>
+          </div>
+
+          <div class="table-legend">
+            <div class="table-legend__item">
+              <div class="legend-dot" style="background:rgba(0,177,79,0.12);border:1.5px solid var(--status-available)"></div>
+              Trống (có thể chọn)
+            </div>
+            <div class="table-legend__item">
+              <div class="legend-dot" style="background:var(--accent-primary)"></div>
+              Bàn bạn đang chọn
+            </div>
+            <div class="table-legend__item">
+              <div class="legend-dot" style="background:rgba(220,38,38,0.14);border:1px solid var(--status-occupied)"></div>
+              Đã đặt / Đang phục vụ
+            </div>
+          </div>
+
+          <div class="table-grid" id="table-grid">
+            <div class="loading-state" style="grid-column:1/-1;padding:var(--space-8)"><div class="spinner"></div></div>
+          </div>
+
+          <!-- Khối món ăn kèm (hiện khi chọn mode Đặt bàn kèm món) -->
+          <div class="selected-dishes-box" id="booking-dishes-panel">
+            <div class="flex items-center justify-between" style="margin-bottom:var(--space-3)">
+              <span style="font-weight:600;font-size:var(--text-sm);color:var(--text-primary)">🍽️ Món đặt trước kèm bàn</span>
+              <a href="menu.html" class="btn btn-ghost btn-sm">+ Chọn thêm món</a>
+            </div>
+            <div id="booking-dishes-list"></div>
+          </div>
+        </div>
+
+        <!-- Cột phải: Thông tin người đặt -->
+        <div class="panel-card">
+          <h2 style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:600;margin-bottom:var(--space-5);color:var(--text-primary)">
+            2. Thông tin người đặt
+          </h2>
+
+          <div id="auth-notice" style="display:none;margin-bottom:var(--space-5);padding:var(--space-4);border-radius:var(--radius-md);background:#fffbeb;border:1px solid #fde68a;font-size:var(--text-xs);color:#92400e">
+            Bạn cần <a href="login.html?redirect=dat-ban.html" style="text-decoration:underline;font-weight:700;color:#b45309">đăng nhập tài khoản</a> để hoàn tất xác nhận đặt bàn.
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Bàn đã chọn</label>
+            <div id="selected-table-label" style="padding:10px 14px;border-radius:var(--radius-md);background:var(--bg-surface);border:1px solid var(--border-subtle);font-size:var(--text-sm);color:var(--text-muted)">
+              Chưa chọn bàn (hãy bấm vào một bàn trống ở sơ đồ bên trái)
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Họ và tên người đặt *</label>
+            <input class="form-input" type="text" id="res-name" placeholder="Ví dụ: Nguyễn Văn A" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Số điện thoại liên hệ *</label>
+            <input class="form-input" type="tel" id="res-phone" placeholder="Ví dụ: 0901234567" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Ngày &amp; Giờ dự kiến đến *</label>
+            <input class="form-input" type="datetime-local" id="res-date" />
+          </div>
+
+          <div style="padding:var(--space-4);border-radius:var(--radius-md);background:var(--bg-surface);border:1px solid var(--border-subtle);margin-bottom:var(--space-5);font-size:var(--text-sm)">
+            <div class="flex justify-between" style="margin-bottom:6px">
+              <span style="color:var(--text-muted)">Hình thức:</span>
+              <strong id="summary-mode-text" style="color:var(--text-primary)">Chỉ đặt giữ chỗ</strong>
+            </div>
+            <div class="flex justify-between" id="summary-total-row">
+              <span style="color:var(--text-muted)">Tạm tính món đặt trước:</span>
+              <strong id="summary-total-price" style="color:var(--accent-primary);font-family:var(--font-mono)">0 ₫</strong>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-lg" id="btn-submit-booking" type="button" style="width:100%;justify-content:center">
+            Xác nhận đặt bàn
+          </button>
+
+          <p style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:var(--space-3)">
+            Nhà hàng giữ bàn tối đa 30 phút tính từ giờ hẹn. Bạn có thể theo dõi trạng thái tại trang <a href="lich-su.html">Lịch sử đặt bàn</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+  <script type="module">
+    import { Auth } from './js/services/authService.js';
+    import { Cart } from './js/services/cartService.js';
+    import { initSiteShell } from './js/services/siteShell.js';
+    import { BanAnApi, DatBanApi, Toast, formatPrice } from './js/apiClient.js';
+
+    initSiteShell({ activePage: 'booking' });
+
+    // Hiển thị nhắc đăng nhập nếu chưa login
+    if (!Auth.isLoggedIn()) {
+      document.getElementById('auth-notice').style.display = '';
+    } else if (Auth.getUsername()) {
+      document.getElementById('res-name').value = Auth.getUsername();
+    }
+
+    // Khởi tạo ngày giờ tối thiểu = hiện tại, mặc định +1 tiếng
+    const searchParams = new URLSearchParams(location.search);
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    const dateInput = document.getElementById('res-date');
+    dateInput.min = now.toISOString().slice(0, 16);
+    const defaultArrive = new Date(Date.now() + 60 * 60 * 1000 - new Date().getTimezoneOffset() * 60000);
+    const urlDatetime = searchParams.get('datetime');
+    dateInput.value = (urlDatetime && urlDatetime >= dateInput.min)
+      ? urlDatetime.slice(0, 16)
+      : defaultArrive.toISOString().slice(0, 16);
+
+    // Chọn chế độ ban đầu từ URL (?mode=seat-only | ?mode=dishes) hoặc theo giỏ hàng
+    const urlMode = searchParams.get('mode');
+    const urlSeats = searchParams.get('seats');
+    let bookingMode = urlMode === 'seat-only'
+      ? 'seat-only'
+      : (urlMode === 'dishes' || Cart.getCount() > 0 ? 'dishes' : 'seat-only');
+
+    let tables = [];
+    let selectedTableId = null;
+    let seatFilter = ['2', '4', '6'].includes(urlSeats) ? urlSeats : 'all';
+    if (seatFilter !== 'all') {
+      document.querySelectorAll('.seat-chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.seat === seatFilter);
+      });
+    }
+
+    function updateModeUI() {
+      document.querySelectorAll('#booking-mode-selector .mode-card').forEach(card => {
+        card.classList.toggle('active', card.dataset.mode === bookingMode);
+      });
+
+      const dishesPanel = document.getElementById('booking-dishes-panel');
+      const modeText = document.getElementById('summary-mode-text');
+      const totalRow = document.getElementById('summary-total-row');
+      const totalPrice = document.getElementById('summary-total-price');
+
+      if (bookingMode === 'seat-only') {
+        dishesPanel.style.display = 'none';
+        modeText.textContent = 'Chỉ đặt giữ chỗ (gọi món tại quán)';
+        totalRow.style.display = 'none';
+      } else {
+        dishesPanel.style.display = '';
+        const count = Cart.getCount();
+        modeText.textContent = count > 0 ? `Đặt bàn kèm ${count} phần món` : 'Đặt bàn kèm món (chưa chọn món)';
+        totalRow.style.display = 'flex';
+        totalPrice.textContent = formatPrice(Cart.getTotal());
+        renderDishesList();
+      }
+    }
+
+    function renderDishesList() {
+      const wrap = document.getElementById('booking-dishes-list');
+      const entries = Cart.getEntries();
+      if (!entries.length) {
+        wrap.innerHTML = `
+          <div style="padding:var(--space-4);border-radius:var(--radius-md);background:var(--bg-surface);font-size:var(--text-xs);color:var(--text-muted)">
+            Giỏ món đang trống. Bạn có thể bấm <strong>"+ Chọn thêm món"</strong> để mở Thực đơn, hoặc chuyển sang chế độ <strong>"Chỉ đặt giữ chỗ"</strong> ở phía trên.
+          </div>`;
+        return;
+      }
+
+      wrap.innerHTML = entries.map(({ item, qty }) => `
+        <div class="mini-dish-row">
+          <div style="flex:1;min-width:0">
+            <div style="color:var(--text-primary);font-weight:500">${item.tenMonAn}</div>
+            <div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono)">${formatPrice(item.gia)} / phần</div>
+          </div>
+          <div class="cart-qty">
+            <button class="cart-qty__btn" type="button" data-bdec="${item.id}">−</button>
+            <span class="cart-qty__num">${qty}</span>
+            <button class="cart-qty__btn" type="button" data-binc="${item.id}">+</button>
+          </div>
+          <div style="font-family:var(--font-mono);color:var(--accent-primary);font-weight:600;min-width:86px;text-align:right">
+            ${formatPrice(item.gia * qty)}
+          </div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('[data-binc]').forEach(b => b.addEventListener('click', () => Cart.changeQty(Number(b.dataset.binc), 1)));
+      wrap.querySelectorAll('[data-bdec]').forEach(b => b.addEventListener('click', () => Cart.changeQty(Number(b.dataset.bdec), -1)));
+    }
+
+    document.querySelectorAll('#booking-mode-selector .mode-card').forEach(card => {
+      card.addEventListener('click', () => {
+        bookingMode = card.dataset.mode;
+        updateModeUI();
+      });
+    });
+
+    Cart.subscribe(() => updateModeUI());
+
+    function updateSelectedTableLabel() {
+      const el = document.getElementById('selected-table-label');
+      const found = tables.find(t => (t.id ?? t.Id) === selectedTableId);
+      if (!found) {
+        el.innerHTML = 'Chưa chọn bàn (hãy bấm vào một bàn trống ở sơ đồ bên trái)';
+        el.style.borderColor = 'var(--border-subtle)';
+        el.style.background = 'var(--bg-surface)';
+        el.style.color = 'var(--text-muted)';
+      } else {
+        el.innerHTML = `<strong style="color:var(--accent-primary)">${found.soBan ?? found.SoBan}</strong> — Sức chứa ${found.soChoNgoi ?? found.SoChoNgoi} khách`;
+        el.style.borderColor = 'var(--accent-primary)';
+        el.style.background = 'rgba(255, 61, 0, 0.06)';
+        el.style.color = 'var(--text-primary)';
+      }
+    }
+
+    function renderTableGrid() {
+      const grid = document.getElementById('table-grid');
+      const occupiedValues = [1, 2, 'occupied', 'reserved', 'Occupied', 'Reserved'];
+
+      const visible = tables.filter(t => {
+        const seats = t.soChoNgoi ?? t.SoChoNgoi ?? 0;
+        if (seatFilter === '2') return seats <= 2;
+        if (seatFilter === '4') return seats === 4;
+        if (seatFilter === '6') return seats >= 6;
+        return true;
+      });
+
+      if (!visible.length) {
+        grid.innerHTML = `<p style="grid-column:1/-1;color:var(--text-muted);font-size:var(--text-sm)">Không có bàn thuộc nhóm sức chứa này.</p>`;
+        return;
+      }
+
+      grid.innerHTML = visible.map(t => {
+        const id = t.id ?? t.Id;
+        const soBan = t.soBan ?? t.SoBan;
+        const seats = t.soChoNgoi ?? t.SoChoNgoi;
+        const status = t.trangThai ?? t.TrangThai ?? 0;
+        const isOccupied = occupiedValues.includes(status);
+        const isSelected = id === selectedTableId;
+
+        return `
+          <div class="table-slot ${isOccupied ? 'occupied' : ''} ${isSelected ? 'selected' : ''}"
+               data-id="${id}" data-occupied="${isOccupied}">
+            ${isOccupied ? '<span style="position:absolute;top:5px;right:7px;font-size:10px">🔒</span>' : ''}
+            <span class="table-slot__num">${soBan}</span>
+            <span class="table-slot__cap">${isOccupied ? 'Đã có khách' : `${seats} khách`}</span>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.table-slot').forEach(slot => {
+        if (slot.dataset.occupied === 'false') {
+          slot.addEventListener('click', () => {
+            selectedTableId = Number(slot.dataset.id);
+            renderTableGrid();
+            updateSelectedTableLabel();
+          });
+        }
+      });
+    }
+
+    async function loadTables() {
+      try {
+        tables = await BanAnApi.getAll();
+        renderTableGrid();
+        updateSelectedTableLabel();
+      } catch {
+        document.getElementById('table-grid').innerHTML =
+          `<p style="color:var(--status-occupied);font-size:var(--text-sm);grid-column:1/-1">Không thể tải sơ đồ bàn.</p>`;
+      }
+    }
+
+    document.getElementById('seat-filters').addEventListener('click', (e) => {
+      const chip = e.target.closest('.seat-chip');
+      if (!chip) return;
+      document.querySelectorAll('.seat-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      seatFilter = chip.dataset.seat;
+      renderTableGrid();
+    });
+
+    document.getElementById('btn-submit-booking').addEventListener('click', async () => {
+      if (!Auth.isLoggedIn()) {
+        Toast.info('Vui lòng đăng nhập tài khoản để hoàn tất đặt bàn');
+        setTimeout(() => { window.location.href = 'login.html?redirect=dat-ban.html'; }, 900);
+        return;
+      }
+
+      const tenKhachHang = document.getElementById('res-name').value.trim();
+      const soDienThoai = document.getElementById('res-phone').value.trim();
+      const gioDen = document.getElementById('res-date').value;
+
+      if (!selectedTableId) { Toast.error('Vui lòng chọn một bàn còn trống trên sơ đồ'); return; }
+      if (!tenKhachHang) { Toast.error('Vui lòng nhập họ tên người đặt'); return; }
+      if (!soDienThoai) { Toast.error('Vui lòng nhập số điện thoại liên hệ'); return; }
+      if (!gioDen) { Toast.error('Vui lòng chọn ngày & giờ dự kiến đến'); return; }
+
+      if (bookingMode === 'dishes' && Cart.getCount() === 0) {
+        if (!confirm('Bạn đang chọn "Đặt bàn kèm món" nhưng giỏ món đang trống. Tiếp tục đặt giữ chỗ không kèm món?')) {
+          return;
+        }
+      }
+
+      const cartItems = bookingMode === 'dishes'
+        ? Cart.getEntries().map(({ item, qty }) => ({ id: item.id, qty }))
+        : [];
+
+      const btn = document.getElementById('btn-submit-booking');
+      btn.disabled = true;
+      btn.textContent = 'Đang gửi yêu cầu đặt bàn…';
+
+      try {
+        await DatBanApi.create({
+          banAnId: selectedTableId,
+          tenKhachHang,
+          soDienThoai,
+          gioDenDuyKien: gioDen,
+          cartItems,
+        });
+
+        if (bookingMode === 'dishes') {
+          Cart.clear();
+        }
+
+        Toast.success('Đặt bàn thành công! Đang chuyển sang trang Lịch sử đặt bàn…');
+        setTimeout(() => { window.location.href = 'lich-su.html'; }, 1000);
+      } catch (err) {
+        Toast.error(err.message || 'Đặt bàn thất bại, vui lòng thử lại');
+        await loadTables();
+        btn.disabled = false;
+        btn.textContent = 'Xác nhận đặt bàn';
+      }
+    });
+
+    updateModeUI();
+    await loadTables();
+
+    // SignalR Realtime cập nhật trạng thái bàn tức thì
+    (async () => {
+      if (typeof signalR === 'undefined') return;
+      const connection = new signalR.HubConnectionBuilder()
+        .withUrl('http://localhost:5188/hubs/table')
+        .withAutomaticReconnect()
+        .build();
+
+      connection.on('TableStatusChanged', (payload) => {
+        const idx = tables.findIndex(t => (t.id ?? t.Id) === payload.banAnId);
+        if (idx !== -1) {
+          tables[idx].trangThai = payload.trangThai;
+          tables[idx].TrangThai = payload.trangThai;
+        }
+        if (selectedTableId === payload.banAnId && payload.trangThai !== 0) {
+          selectedTableId = null;
+          Toast.error(payload.message || 'Bàn bạn đang chọn vừa có khách khác đặt, vui lòng chọn bàn khác.');
+        }
+        renderTableGrid();
+        updateSelectedTableLabel();
+      });
+
+      try { await connection.start(); } catch (err) { console.warn('[SignalR]', err); }
+    })();
+  </script>
+</body>
+</html>

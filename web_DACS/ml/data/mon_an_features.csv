@@ -1,0 +1,34 @@
+mon_an_id,ten_mon,loai,gia,nhom_mon,nguyen_lieu_chinh,vi,muc_gia,phu_hop_do_uong,khau_phan,nhom_nguyen_lieu
+1,Tôm Hùm Nướng Phô Mai,Food,450000,hai_san_nuong,tom_hum,beo,cao,1,3,tom
+2,Cua Rang Me,Food,350000,hai_san_xao_rang,cua,chua_cay,cao,1,3,cua_ghe
+3,Coca Cola,Drink,15000,do_uong_co_ga,nuoc_ngot,ngot,thap,0,1,do_uong_khong_con
+4,Bào Ngư Nướng Mỡ Hành,Food,520000,hai_san_nuong,bao_ngu,beo,cao,1,3,oc_so_hau
+5,Hàu Nướng Phô Mai,Food,180000,hai_san_nuong,hau,beo,vua,1,2,oc_so_hau
+6,Lẩu Hải Sản Thập Cẩm,Food,480000,lau_hai_san,hai_san_thap_cam,chua_cay,cao,1,4,hai_san_tong_hop
+7,Mực Nướng Sa Tế,Food,220000,hai_san_nuong,muc,cay,vua,1,2,muc_bach_tuoc
+8,Ốc Hương Rang Muối Ớt,Food,260000,hai_san_xao_rang,oc_huong,cay,vua,1,2,oc_so_hau
+9,Sashimi Hải Sản Tươi,Food,390000,hai_san_song,ca_hoi,thanh,cao,1,3,ca
+10,Nước Suối Aquafina,Drink,12000,do_uong_tinh_khiet,nuoc_suoi,thanh,thap,0,1,do_uong_khong_con
+11,Nước Cam Ép Tươi,Drink,45000,nuoc_ep_tra,cam,chua_ngot,thap,0,1,do_uong_khong_con
+12,Bia Heineken,Drink,30000,bia,bia,dang_nhe,thap,0,1,do_uong_co_con
+13,Bia Tiger,Drink,25000,bia,bia,dang_nhe,thap,0,1,do_uong_co_con
+14,Tôm Sú Hấp Nước Dừa,Food,280000,hai_san_hap,tom,thanh,vua,1,2,tom
+15,Ghẹ Hấp Bia,Food,360000,hai_san_hap,ghe,thanh,cao,1,3,cua_ghe
+16,Nghêu Hấp Sả,Food,95000,hai_san_hap,ngheu,thanh,thap,1,2,oc_so_hau
+17,Sò Điệp Nướng Mỡ Hành,Food,160000,hai_san_nuong,so_diep,beo,vua,1,2,oc_so_hau
+18,Cá Mú Hấp Xì Dầu,Food,420000,hai_san_hap,ca_mu,thanh,cao,1,3,ca
+19,Bạch Tuộc Nướng Muối Ớt,Food,195000,hai_san_nuong,bach_tuoc,cay,vua,1,2,muc_bach_tuoc
+20,Lẩu Thái Tomyum Hải Sản,Food,460000,lau_hai_san,hai_san_thap_cam,chua_cay,cao,1,4,hai_san_tong_hop
+21,Cơm Chiên Hải Sản,Food,135000,mon_phu,com_hai_san,dam_da,vua,1,3,hai_san_tong_hop
+22,Miến Xào Cua,Food,210000,mon_phu,mien_cua,dam_da,vua,1,3,cua_ghe
+23,Gỏi Xoài Khô Cá Sặc,Food,115000,khai_vi_goi,xoai_ca_sac,chua_cay,thap,1,3,ca
+24,Salad Cá Ngừ Dầu Giấm,Food,125000,khai_vi_goi,rau_ca_ngu,thanh,thap,1,3,ca
+25,Khoai Tây Chiên Bơ Tỏi,Food,65000,mon_phu,khoai_tay,beo,thap,1,2,tinh_bot_rau
+26,Bánh Mì Bơ Tỏi,Food,45000,mon_phu,banh_mi,beo,thap,0,2,tinh_bot_rau
+27,Bánh Flan Caramel,Food,45000,trang_mieng,trung_sua_caramel,ngot,thap,0,1,ngot_trai_cay
+28,Panna Cotta Chanh Dây,Food,60000,trang_mieng,kem_chanh_day,chua_ngot,thap,0,1,ngot_trai_cay
+29,Trái Cây Tươi Theo Mùa,Food,85000,trang_mieng,trai_cay,thanh,thap,0,3,ngot_trai_cay
+30,Trà Đào Cam Sả,Drink,45000,nuoc_ep_tra,tra_dao,chua_ngot,thap,0,1,do_uong_khong_con
+31,Trà Vải Hoa Hồng,Drink,48000,nuoc_ep_tra,tra_vai,ngot,thap,0,1,do_uong_khong_con
+32,Nước Ép Dưa Hấu,Drink,40000,nuoc_ep_tra,dua_hau,ngot,thap,0,1,do_uong_khong_con
+33,Pepsi,Drink,15000,do_uong_co_ga,nuoc_ngot,ngot,thap,0,1,do_uong_khong_con

@@ -32,6 +32,11 @@ namespace web_DACS.Services.Interfaces
         // mà không cần bọc Ok()/BadRequest() → tránh double-wrap
         public async Task ExecuteResultAsync(Microsoft.AspNetCore.Mvc.ActionContext context)
         {
+            if (!Status && context.HttpContext.Response.StatusCode == 200)
+            {
+                context.HttpContext.Response.StatusCode = 400;
+            }
+
             var json = System.Text.Json.JsonSerializer.Serialize(this,
                 new System.Text.Json.JsonSerializerOptions
                 {

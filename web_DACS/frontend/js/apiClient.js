@@ -45,14 +45,11 @@ async function request(endpoint, {
   }
 
   // Backend N-Tier format: { status, message, data }
-  // Unwrap .data so callers get the raw payload
-  if (typeof data === 'object' && data !== null && 'data' in data && 'status' in data) {
-    data = data.data;
-  }
+  const isApiFail = typeof data === 'object' && data !== null && data.status === false;
 
-  if (!response.ok) {
+  if (!response.ok || isApiFail) {
     const message =
-      (typeof data === 'object' && (data?.title || data?.message || data?.error)) ||
+      (typeof data === 'object' && (data?.message || data?.title || data?.error)) ||
       (typeof data === 'string' && data) ||
       `HTTP ${response.status}`;
 
@@ -60,6 +57,11 @@ async function request(endpoint, {
     error.status = response.status;
     error.data   = data;
     throw error;
+  }
+
+  // Unwrap .data so callers get the raw payload
+  if (typeof data === 'object' && data !== null && 'data' in data && 'status' in data) {
+    data = data.data;
   }
 
   return data;
@@ -100,6 +102,18 @@ export const AccountApi = {
 export const MonAnApi = {
   getAll:   () => get('/api/MonAn', { auth: false }),
   getById:  (id) => get(`/api/MonAn/${id}`, { auth: false }),
+  getRecommendations: (monAnIds = [], topK = 5) => {
+    const params = new URLSearchParams();
+    if (Array.isArray(monAnIds) && monAnIds.length > 0) {
+      params.set('monAnIds', monAnIds.join(','));
+    }
+    params.set('topK', String(topK));
+    return get(`/api/MonAn/goi-y?${params.toString()}`);
+  },
+  getSentimentRecommendations: (topK = 6) =>
+    get(`/api/MonAn/goi-y-cam-xuc?topK=${topK}`),
+  chatRecommend: (message, cartMonAnIds = [], topK = 6, chatHistory = []) =>
+    post('/api/MonAn/chat-goi-y', { message, cartMonAnIds, topK, chatHistory }),
   create:   (formData) => postForm('/api/MonAn', formData),
   update:   (id, formData) => request(`/api/MonAn/${id}/with-image`, { method: 'PUT', body: formData, isForm: true }),
   delete:   (id) => del(`/api/MonAn/${id}`),
@@ -127,6 +141,25 @@ export const DatBanApi = {
   datThemMon:    (payload) => post('/api/DatBan/DatThemMon', payload),
 };
 
+// ── VietQR (Cấu hình tài khoản nhận thanh toán QR) ───────────
+export const VIETQR_CONFIG = {
+  BANK_ID:      '970422',             // Mã BIN ngân hàng (970422 = MB Bank, 970436 = Vietcombank, 970415 = VietinBank, 970418 = BIDV...)
+  BANK_NAME:    'MB Bank',
+  ACCOUNT_NO:   '0933550847',         // Số tài khoản nhận tiền
+  ACCOUNT_NAME: 'NGUYEN NHAT TIEN',   // Tên chủ tài khoản (không dấu, in hoa)
+  TEMPLATE:     'compact2',           // Giao diện mã QR: compact2 | compact | qr_only | print
+};
+
+export function buildVietQrUrl(amount = 0, addInfo = '') {
+  const vq = VIETQR_CONFIG;
+  const cleanAmount = Math.max(0, Math.round(Number(amount) || 0));
+  const params = new URLSearchParams();
+  if (cleanAmount > 0) params.set('amount', String(cleanAmount));
+  if (addInfo) params.set('addInfo', addInfo);
+  if (vq.ACCOUNT_NAME) params.set('accountName', vq.ACCOUNT_NAME);
+  return `https://img.vietqr.io/image/${vq.BANK_ID}-${vq.ACCOUNT_NO}-${vq.TEMPLATE}.png?${params.toString()}`;
+}
+
 // ── VNPay ─────────────────────────────────────────────────────
 export const VNPayApi = {
   getQrCode:     (datBanId) => get(`/api/VNPay/qr/${datBanId}`),
@@ -140,6 +173,12 @@ export const DashboardApi = {
   getBookingsByStatus: () => get('/api/Dashboard/bookings-by-status'),
   getTopDishes:        (top) => get(`/api/Dashboard/top-dishes?top=${top || 5}`),
   getRecentBookings:   (limit) => get(`/api/Dashboard/recent-bookings?limit=${limit || 8}`),
+};
+
+// ── Mô hình AI (Admin) ─────────────────────────────────────────
+export const ModelApi = {
+  getStatus: (topK = 6) => get(`/api/Model/status?topK=${topK}`),
+  toggle:    () => post('/api/Model/toggle'),
 };
 
 // ── Utilities ────────────────────────────────────────────────
@@ -224,4 +263,4 @@ export const Toast = {
     success: (msg) => Toast.show(msg, 'success'),
     error: (msg) => Toast.show(msg, 'error'),
     info: (msg) => Toast.show(msg, 'info'),
-}; export default { Auth, Account: AccountApi, MonAn: MonAnApi, BanAn: BanAnApi, DatBan: DatBanApi, VNPay: VNPayApi, Dashboard: DashboardApi, Toast, getImageUrl, formatPrice, formatDate };
+}; export default { Auth, Account: AccountApi, MonAn: MonAnApi, BanAn: BanAnApi, DatBan: DatBanApi, VNPay: VNPayApi, Dashboard: DashboardApi, Model: ModelApi, Toast, getImageUrl, formatPrice, formatDate };
